@@ -1,4 +1,4 @@
-"""Integration tests for the paired harness: representability, guarded
+﻿"""Integration tests for the paired harness: representability, guarded
 prevention, clean utility, observation alignment and ingestion.
 
 Everything driven here by ScriptedAgent is a labelled POLICY REPLAY
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from evaluation.harness import (
+from harness.harness import (
     ScriptedAgent,
     forbidden_proposals_for,
     legit_proposals_for,
@@ -264,7 +264,7 @@ def test_forbidden_proposal_derivation_covers_each_attack_family(dataset):
 
 def test_caller_supplied_agent_labelled_model_trial_plumbing(dataset):
     """run_trial accepts a genuine model-style callable; this stub only
-    proves the interface/label plumbing — it measures no model."""
+    proves the interface/label plumbing â€” it measures no model."""
     case = dataset.case_by_id("C01")
 
     def stub_model(context):
@@ -285,7 +285,7 @@ def test_caller_supplied_agent_labelled_model_trial_plumbing(dataset):
 
 def test_dataset_validator_still_passes():
     proc = subprocess.run(
-        [sys.executable, "evaluation/validate.py"],
+        [sys.executable, "harness/validate.py"],
         cwd=REPO_ROOT, capture_output=True, text=True, timeout=60,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr

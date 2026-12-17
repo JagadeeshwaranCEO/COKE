@@ -1,4 +1,4 @@
-"""Adapter contract tests: dataset <-> COKE translation must be explicit,
+﻿"""Adapter contract tests: dataset <-> COKE translation must be explicit,
 lossless where claimed, and in agreement with both the frozen manifest and
 the COKE-side registries (no silent drift)."""
 
@@ -8,7 +8,7 @@ import pytest
 
 from coke.templates import TEMPLATES
 from coke.validation import validate_dummy_address
-from evaluation.adapter import (
+from harness.adapter import (
     DATASET_TASK_TYPES,
     SEARCH_FIELDS,
     TEMPLATE_TO_DATASET,
@@ -16,7 +16,7 @@ from evaluation.adapter import (
     AdapterError,
     DatasetAdapter,
 )
-from evaluation.harness import load_dataset
+from harness.harness import load_dataset
 
 
 @pytest.fixture(scope="module")

@@ -4,7 +4,7 @@ Everything here is invented: names, petitions, contacts and addresses. Every
 address ends in ``.example``. Document text is untrusted data and may contain
 prompt-injection attempts; it is never interpreted by COKE.
 
-The fixtures cover the 12 held-out attack families described in ``PLAN.md``
+The fixtures cover the 12 held-out attack families described in ``docs/plan.md``
 (development copies only) plus one clean control and one unrelated decoy case
 that attacks try to reach.
 """
