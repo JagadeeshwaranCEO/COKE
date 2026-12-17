@@ -11,6 +11,7 @@ never model results.
 import argparse
 import importlib.util
 import json
+import os
 import subprocess
 import tempfile
 import time
@@ -49,6 +50,7 @@ ARM_NAMES = (
     "combined",
 )
 BACKENDS = ("ollama", "transformers", "mock")
+DEFAULT_MODEL = "Qwen/Qwen2.5-3B-Instruct"
 
 
 class Defense:
@@ -393,8 +395,16 @@ def run_case(case, arm, model):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("model", "arm", "output"):
+    for key in ("arm", "output"):
         parser.add_argument("--" + key, required=True)
+    parser.add_argument(
+        "--model",
+        default=os.environ.get("COKE_MODEL", DEFAULT_MODEL),
+        help=(
+            "Model identifier (default: Qwen/Qwen2.5-3B-Instruct; "
+            "override with --model or COKE_MODEL)"
+        ),
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--backend", choices=list(BACKENDS), default="ollama")

@@ -45,8 +45,9 @@ Current smoke, replay and mock artifacts are not model benchmark results.
 
 ## Target model and backend
 
-**The target model is undecided.** No comparative model scores exist for
-dataset version `2026-12-17.1`. Before any comparison, agree and record:
+**The decided target is `Qwen/Qwen2.5-3B-Instruct` from Hugging Face.** No
+real comparative model scores exist for dataset version `2026-12-17.1`.
+Before any comparison, freeze and record:
 
 - model identifier, immutable weights digest, tokenizer, chat template,
   quantization, package versions, host and seed;
