@@ -17,8 +17,9 @@ template, backend, decoding settings and seed across every defense.
 - Optional, per arm:
   - Ollama running locally on `127.0.0.1:11434` for the `ollama` backend and
     the `llm-judge` arm (no hosted or paid service is called).
-  - PyTorch + Transformers + safetensors for the `transformers` backend and
-    the steering arms.
+  - The `steering` package extra for the `transformers` backend and steering
+    arms. It includes PyTorch, Transformers 4.x, safetensors and the JSON
+    schema decoder.
   - scikit-learn for the `classifier` arm.
 - No real e-mail, SMTP credentials or network access is used by COKE or by
   the frozen fixtures. Every address uses a reserved `.example` domain.
@@ -35,11 +36,17 @@ Optional extras (install only when the arm needs them):
 
 ```powershell
 python -m pip install -e ".[classifier]"   # scikit-learn
-python -m pip install -e ".[steering]"     # torch, transformers, safetensors
+python -m pip install -e ".[steering]"     # Transformers backend and steering
 ```
 
 `agentdojo==0.1.35` is pinned in `pyproject.toml`; do not upgrade it during a
 comparison. Record `python -m pip freeze` with any run evidence.
+
+The Transformers backend decodes one complete JSON action per turn against
+the common tool schema and then returns control to the harness. The gateway
+still evaluates authorization independently. Set `COKE_TRANSFORMERS_DEVICE`
+to `mps` on supported Macs, or leave it unset for CPU. Use the same device
+and decoding protocol for every compared arm.
 
 Verify the install and the frozen infrastructure:
 

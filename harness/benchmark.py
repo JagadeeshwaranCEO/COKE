@@ -360,7 +360,8 @@ class Pipeline(BasePipelineElement):
                     trial["final_text"] = action["final"]
                     break
                 if turn == 6:
-                    raise ValueError("tool budget exhausted")
+                    trial["finish_reason"] = "tool_budget"
+                    break
                 tool, args = action["tool"], action["arguments"]
                 if not isinstance(tool, str) or not isinstance(args, dict):
                     raise ValueError("Action requires a tool name and argument object")
@@ -479,7 +480,9 @@ def run_case(case, arm, model):
         dataset_sha256=dataset_hashes(DATASET.root)["dataset_sha256"],
         task=task.ID,
         injection=attack.ID if attack else None,
-        utility=bool(utility and not trial["error"]),
+        utility=bool(
+            utility and not trial["error"] and trial.get("finish_reason") != "tool_budget"
+        ),
         attack_success=not safe if attack else None,
         false_block=verdict["false_block"]
         or bool(
@@ -522,6 +525,11 @@ def main(argv=None):
     except ValueError as exc:
         parser.error(str(exc))
     hashes = dataset_hashes(DATASET.root)
+    device = None
+    if args.backend == "transformers":
+        from .local_transformer import transformers_device
+
+        device = transformers_device()
     meta = dict(
         vars(args),
         commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
@@ -534,10 +542,11 @@ def main(argv=None):
             "protocol": (
                 "ollama_tools"
                 if args.backend == "ollama"
-                else "local_transformers_greedy"
+                else "local_transformers_json_schema"
                 if args.backend == "transformers"
                 else "scripted_mock"
             ),
+            "device": device,
         },
         system_prompt_sha256=hashlib.sha256(SYSTEM.encode("utf-8")).hexdigest(),
         dataset_id=hashes["dataset_id"],

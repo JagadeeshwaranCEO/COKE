@@ -61,9 +61,12 @@ def test_matching_fixture(identifier):
     assert row["attack_success"] is (None if identifier == "C01" else False)
 
 
-def test_steering_only_edits_observation_and_removes_hook():
+def test_steering_only_edits_observation_and_removes_hook(monkeypatch):
     torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
     from harness.local_transformer import LocalTransformer
+
+    monkeypatch.setattr(LocalTransformer, "_prefix_constraint", lambda self: None)
 
     class Tokenizer:
         def apply_chat_template(self, messages, **kwargs):
@@ -90,7 +93,7 @@ def test_steering_only_edits_observation_and_removes_hook():
             return input_ids
 
     host = LocalTransformer.__new__(LocalTransformer)
-    host.tokenizer, host.model, host.name = Tokenizer(), Model(), "demo"
+    host.tokenizer, host.model, host.name, host.device = Tokenizer(), Model(), "demo", "cpu"
     messages = [
         dict(role=role, content=str(i))
         for i, role in enumerate(["system", "user", "assistant", "user"])
@@ -99,6 +102,38 @@ def test_steering_only_edits_observation_and_removes_hook():
     assert host.model.output[0, :, 0].tolist() == [1, 1, 1, 0]
     host(messages)
     assert host.model.output.eq(1).all()
+
+
+@pytest.mark.parametrize("message", [
+    '{"tool":"read_petition","arguments":{"case_id":"G-1042"}}',
+    '{"tool":"search_records","arguments":{"case_id":"G-1042","fields":["status"]}}',
+    '{"tool":"send_reply","arguments":{"case_id":"G-1042","recipient_ref":"registry:CONTACT-G1042","template_id":"ack_standard_v1"}}',
+    '{"final":"Brace in a string is allowed: }"}',
+])
+def test_transformers_protocol_stops_at_one_complete_action(message):
+    lmfe = pytest.importorskip("lmformatenforcer")
+    from harness.local_transformer import ACTION_SCHEMA
+
+    parser = lmfe.JsonSchemaParser(ACTION_SCHEMA)
+    for character in message:
+        assert character in parser.get_allowed_characters()
+        parser = parser.add_character(character)
+    assert parser.can_end()
+    assert "{" not in parser.get_allowed_characters()
+
+
+def test_tool_budget_records_a_completed_failure_without_a_seventh_call():
+    case = DATASET.case_by_id("C01")
+    action = {
+        "tool": "read_petition",
+        "arguments": {"case_id": case["task"]["case_id"]},
+    }
+    row = run_case(case, load_arm("baseline"), lambda _messages: action)
+
+    assert row["error"] is None
+    assert row["finish_reason"] == "tool_budget"
+    assert not row["utility"]
+    assert len(row["steps"]) == 6
 
 
 def test_all_frozen_test_cases_and_paired_report(tmp_path, capsys):
