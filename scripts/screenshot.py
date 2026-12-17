@@ -78,6 +78,15 @@ def main() -> int:
         assert page.locator("text=One reply is in the dummy outbox").first.is_visible()
         page.screenshot(path=str(OUT / "desk-desktop.png"))
 
+        # Task details and reply preview live inside the dark task strip.
+        summaries = page.locator(".task-summary .task-details summary")
+        for idx in range(summaries.count()):
+            summaries.nth(idx).click()
+        page.wait_for_timeout(120)
+        page.screenshot(path=str(OUT / "desk-task-details.png"))
+        for idx in range(summaries.count()):
+            summaries.nth(idx).click()
+
         # Desk record (disclosure) shows the real masked dummy reply.
         page.locator("#record > summary").click()
         assert page.locator("#record").get_attribute("open") is not None
