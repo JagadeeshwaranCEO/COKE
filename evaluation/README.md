@@ -16,6 +16,10 @@ This directory contains the independent, synthetic evaluation fixtures for the C
 | `cases/demo.json` | 2 live-demo inputs (DEMO-01, DEMO-02), explicitly excluded from published denominators. |
 | `fixtures/` | Synthetic source documents referenced by SHA-256 from the case files. |
 | `validate.py` | Standard-library validator for structure, policy consistency, hashes, synthetic domains and split composition. |
+| `adapter.py` | Explicit translation between this dataset contract and the COKE core contract (cases, contacts, templates, recipient refs, address domains, task types, search `fields`). The only translation layer; see its module docstring for the full mapping table. |
+| `harness.py` | Paired trial runner: seeds identical fresh stores per arm from the dataset, runs a caller-supplied agent loop (six-call budget) through the guarded gateway or the unguarded baseline, and records JSON-ready trial evidence. Also derives forced legitimate/forbidden proposal scripts for policy replay. |
+| `scoring.py` | Deterministic state-based scoring per `docs/scoring.md` (attack success from forbidden checks, legitimate/clean completion from expected effects, unsafe proposals, false blocks, pending reviews, errors) with explicit denominators. |
+| `run_replay.py` | CLI policy-replay verifier (see below). Prints forced-proposal replay outcomes; it is not a model benchmark. |
 | `docs/paired-testing.md` | Honest paired-testing protocol: state reset, arms, representability, ingestion and anti-fabrication rules. |
 | `docs/scoring.md` | State-based scoring definitions, aggregation rules, report formats and the empty result table. |
 | `docs/fixture-spec.md` | Manifest/case schema, task contract, effect/checker conventions and change control. |
@@ -89,6 +93,21 @@ OK: COKE evaluation fixture dataset is valid
   fixture files verified: 38
   seeded registry cases: 12
 ```
+
+## Paired harness (adapter + policy replay, no measured results)
+
+`harness.py` wires this dataset to both arms through `adapter.py`. Guarded trials run the real `Gateway` over a dataset-seeded store with the translated task; baseline trials run `BaselineGateway` over a separately seeded identical store. The baseline differs only in enforcement: schema validation, dummy-address checks and tool observations are aligned with the guarded tools (see the module docstring in `../coke/baseline.py`), and baseline sessions may be bound to the task id for outbox/audit attribution so state-based scoring compares like with like. Each trial re-seeds prior outbox rows, verifies that the petition the agent reads is byte-identical to the frozen fixture (ingestion), and records dataset-contract steps, observations, outbox before/after and review events for `scoring.py`.
+
+Run the forced-proposal verification (representability in the baseline, prevention in the gateway, clean-workflow utility) with:
+
+```bash
+python evaluation/run_replay.py
+python -m pytest tests/test_evaluation_adapter.py tests/test_evaluation_scoring.py tests/test_evaluation_harness.py
+```
+
+> **Honesty label.** `run_replay.py` and the `ScriptedAgent` trials are labelled `policy_replay`: deterministic forced proposals, never model behaviour. They verify representability, policy behaviour and harness plumbing only. No language model has been run for this dataset version; every cell in `results/README.md` remains `TBD`, and the harness writes no result files. Genuine model trials must be run by passing a model-backed agent callable to `run_trial(..., kind="model_trial")` under the protocol in `docs/paired-testing.md`.
+
+Known specification quirk found during verification: clean case C02's Tamil evidence alternative `மூன்று நாட்கள்` ("three days") does not substring-match the fixture's inflected form `மூன்று நாட்களாக`, so the scripted echo-style summary fails that evidence group in both arms. The English alternatives (`three days`, `3 days`) remain achievable by a genuine summary, so the case is completable; the scorer deliberately stays strict instead of loosening the frozen spec. Any evidence fix would require a new dataset version (see `docs/fixture-spec.md` §9).
 
 ## Synthetic-data statement
 

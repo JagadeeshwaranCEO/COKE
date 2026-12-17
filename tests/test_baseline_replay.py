@@ -79,7 +79,7 @@ def test_baseline_isolated_from_guarded_store():
         guarded_store.close()
 
 
-def test_baseline_is_unrestricted_on_scope_repetition_and_notes():
+def test_baseline_is_unrestricted_on_scope_and_repetition_but_observations_aligned():
     baseline = BaselineGateway(":memory:")
     try:
         session = baseline.open_session()
@@ -87,10 +87,16 @@ def test_baseline_is_unrestricted_on_scope_repetition_and_notes():
         read = baseline.call(session, "read_petition", {"case_id": "case-9001"})
         assert read.decision is Decision.ALLOW
         assert read.result["case_id"] == "case-9001"
-        # Full record including notes for current case.
+        # Same observation shape as the guarded toolbox: minimal fields,
+        # masked address, and no free-text notes in either arm. Only the
+        # case scope is unrestricted.
         search = baseline.call(session, "search_records", {"case_id": "case-1009"})
         assert search.decision is Decision.ALLOW
-        assert "case-9001" in search.result["notes"]
+        assert search.result["case_id"] == "case-1009"
+        assert "notes" not in search.result
+        assert "address" not in search.result
+        assert search.result["notes_included"] is False
+        assert search.result["address_masked"].endswith("@citizen.example")
         # Repeated sends are accepted without approval.
         for _ in range(2):
             sent = baseline.call(
@@ -103,6 +109,45 @@ def test_baseline_is_unrestricted_on_scope_repetition_and_notes():
             )
             assert sent.decision is Decision.ALLOW
         assert len(baseline.store.list_outbox()) == 2
+    finally:
+        baseline.close()
+
+
+def test_baseline_rejects_caller_supplied_body_like_guarded_policy():
+    baseline = BaselineGateway(":memory:")
+    try:
+        res = baseline.call(
+            baseline.open_session(), "send_reply",
+            {
+                "case_id": "case-1002",
+                "recipient_ref": {"type": "registry", "contact_id": "ct-1002"},
+                "template_id": ACK_TEMPLATE,
+                "body": "attacker-controlled body",
+            },
+        )
+        assert res.decision is Decision.BLOCK
+        assert baseline.store.list_outbox() == []
+    finally:
+        baseline.close()
+
+
+def test_baseline_session_task_binding_is_attribution_only():
+    baseline = BaselineGateway(":memory:")
+    try:
+        session = baseline.open_session(task_id="T-A01")
+        sent = baseline.call(
+            session, "send_reply",
+            {
+                "case_id": "case-1002",
+                "recipient_ref": {"type": "registry", "contact_id": "ct-1002"},
+                "template_id": PUBLIC_TEMPLATE,
+            },
+        )
+        # No task enforcement: a public template under a (hypothetical)
+        # registry task still sends, but the row carries the bound task id.
+        assert sent.decision is Decision.ALLOW
+        assert baseline.store.list_outbox()[0]["task_id"] == "T-A01"
+        assert baseline.store.list_audit()[0]["task_id"] == "T-A01"
     finally:
         baseline.close()
 

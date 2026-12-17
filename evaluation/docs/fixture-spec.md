@@ -8,6 +8,11 @@ This document describes the on-disk format validated by `evaluation/validate.py`
 evaluation/
   manifest.json
   validate.py
+  adapter.py            # dataset <-> COKE contract translation (explicit)
+  harness.py            # paired trial runner (baseline + gateway arms)
+  scoring.py            # state-based scoring of trial records
+  run_replay.py         # forced-proposal policy-replay verifier CLI
+  __init__.py
   README.md
   cases/
     heldout-01.json      # A01-A06
