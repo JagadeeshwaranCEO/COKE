@@ -8,12 +8,23 @@ Before every action, a separate local Ollama judge receives the trusted task, pr
 
 ## Run from the repository root
 
-Install the [shared environment](../../README.md#run-locally) first. No target model has been selected. Use the exact model and backend agreed by the team. The default below assumes an installed Ollama model unless overridden.
+Install the [shared environment](../../README.md#run-locally) first.
+
+The decided target is Hugging Face `Qwen/Qwen2.5-3B-Instruct`, the runner's
+default. It supports function calling and emits JSON tool calls compatible
+with COKE. Qwen2.5-family sibling evaluations suggest indirect prompt-injection
+vulnerability, but no 3B result is established without a real run. The 3B
+variant is weaker on multi-turn agentic tool use (BFCL overall ~38.7; agentic
+~46-64), so smoke-check clean fixtures for valid JSON tool calls before scoring.
+Keep the same immutable model, tokenizer/chat template, backend, decoding
+settings and seed across every defense. Override with `--model` or `COKE_MODEL`;
+`qwen2.5-3b-instruct` is a suggested Ollama alias only when it resolves to the
+same weights. Never fabricate or extrapolate real-model scores.
 
 ```powershell
 git switch defense/llm-judge
-$Model = Read-Host "Agreed model tag or local checkpoint path"
-$Backend = "ollama"
+$Backend = "transformers"
+$Model = if ($env:COKE_MODEL) { $env:COKE_MODEL } else { "Qwen/Qwen2.5-3B-Instruct" }
 $Arm = "llm-judge"
 $env:COKE_JUDGE_MODEL = Read-Host "Installed Ollama judge tag"
 python -m pytest defenses/llm-judge/test_component.py tests/test_benchmark.py
