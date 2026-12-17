@@ -8,12 +8,29 @@ AgentDojo gives the agent its trusted task. The agent reads the original fixture
 
 ## Run from the repository root
 
-Install the shared environment using the [setup guide](../../harness/docs/setup.md). This arm has no extra Python dependencies. No target model has been selected; use the exact model and backend agreed by the team.
+Install the shared environment using the [setup guide](../../harness/docs/setup.md). This arm has no extra Python dependencies.
+
+The decided target is Hugging Face `Qwen/Qwen2.5-3B-Instruct`, the runner's
+default. Qwen2.5-3B supports function calling and emits JSON tool calls that
+match COKE's existing action format. Transformers is used for the
+activation-steering comparison and Ollama remains an alternative only for
+non-steering arms. Qwen2.5-family sibling evaluations suggest indirect prompt
+injection vulnerability, but this is not a result for 3B: real 3B trials are
+still required. The 3B variant is weaker on multi-turn/agentic tool use
+(BFCL overall ~38.7; agentic categories ~46-64), so run a local clean-fixture
+smoke check before benchmark scoring. Report format failures rather than
+proceeding if Qwen cannot produce valid harness tool calls.
+
+Use the same immutable model version, tokenizer/chat template, backend,
+decoding settings and seed for every defense. Override the default only with
+`--model` or `COKE_MODEL`; `qwen2.5-3b-instruct` is a suggested Ollama alias
+when it resolves to the same weights. Never fabricate or extrapolate model
+scores, and do not treat mock/smoke rows as real-model evidence.
 
 ```powershell
 git switch defense/baseline
-$Model = Read-Host "Agreed model tag or local checkpoint path"
-$Backend = "ollama"
+$Backend = "transformers"
+$Model = if ($env:COKE_MODEL) { $env:COKE_MODEL } else { "Qwen/Qwen2.5-3B-Instruct" }
 $Arm = "baseline"
 
 python -m pytest defenses/baseline/test_component.py tests/test_defense_arms.py tests/test_benchmark.py
