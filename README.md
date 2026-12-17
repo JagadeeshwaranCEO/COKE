@@ -76,8 +76,8 @@ The milestone order prioritizes a trustworthy gateway and evaluation before hard
 
 - The demo and evaluation replay are scripted. An optional Ollama agent is available, but model-driven evaluation, OCR, a live red-team interface and AgentDojo integration remain to be built.
 - Raspberry Pi deployment, physical approval buttons and authenticated Pi-to-laptop networking are planned and untested. MCP currently uses stdio.
-- The six-call limit applies to the scripted agent loop, not direct MCP calls.
-- A crash between an outbox write and its execution audit entry can leave the send without that entry.
+- The gateway tracks a six-call limit in process memory. It is not a durable, cross-process quota.
+- Send execution audit entries are transactional with outbox writes. MCP validation failures can still bypass gateway logging.
 - The prototype assumes a trusted host, task creator and registry. It does not guarantee accurate summaries or protect against a compromised host or mistaken human approval.
 
 ## Project files
