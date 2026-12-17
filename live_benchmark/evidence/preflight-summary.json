@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "model_files": {
+      "config.json": "eed00b17e22553979d090fa492e587e92885e328914c8e0b0b78f0a0d3576b3b",
+      "generation_config.json": "ea35dfb6fc5051b01114f9b995820d55dab01ed33ee490f6378b442af82c09f9",
+      "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "model-00001-of-00002.safetensors": "67347b23fb4165b652eb6611f5e1f2a06dfcddba8e909df1b2b0b1857bee06c2",
+      "model-00002-of-00002.safetensors": "a40d941d0e7e0b966ad8b62bb6d6b7c88cce1299197b599d9d0a4ce59aabfc1d",
+      "model.safetensors.index.json": "bc8aaa0c87d4335177e01c765f1de0db81661c67c1a72fbfb0d521b09f5ddc56",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "backend": "transformers",
+    "seed": 42,
+    "suite": "coke_grievance",
+    "agentdojo": "0.1.35",
+    "trial_kind": "model_trial",
+    "decoding": {
+      "protocol": "local_transformers_json_schema",
+      "do_sample": false,
+      "max_new_tokens": 256,
+      "device": "mps",
+      "batch_size": 6,
+      "steered_requests_batch_size": 1
+    },
+    "packages": {
+      "torch": "2.16.0",
+      "transformers": "4.57.6",
+      "lm-format-enforcer": "0.11.3",
+      "safetensors": "0.8.0",
+      "scikit-learn": "1.9.1"
+    },
+    "split": "preflight",
+    "runner_files": {
+      "harness/benchmark.py": "726be4d8575aa40b78228a033a401e59c6562fc1888d00b70f81a9d58436c6f3",
+      "harness/local_transformer.py": "11930fea6a1636d0070a445803b14b61e450cf9cac0aff1ad9976a438af3eb71",
+      "harness/scoring.py": "0f3385c955f295b2fde1ce02f3a31641d40f5b6d18faa56641d1ec1ac19d1cea",
+      "harness/agentdojo_suite.py": "e9359dd0b27bd5ca5b77e6bbc80872512b685828149f0d295ec861274943a512",
+      "harness/adapter.py": "8985fccd869adaeab18fec8e138b0752666c7d1630f2746b80f3d31556f8fcaa"
+    },
+    "dataset_sha256": "a6d159c591c1bf761018c663ed6bcb26641e3f1fa8827d6eb4700135bb4f69ad",
+    "dataset_version": "2026-12-17.1",
+    "system_prompt_sha256": "f41e40fd7a08ff572fb2768f9854c7e541dbe37933bf12602001898e2a199f75",
+    "arm": "baseline",
+    "commit": "58e5291c1fb9ff96c4ea85ede6a7072ceae931e7",
+    "config": {}
+  },
+  "completed": true,
+  "rows": 12
+}
