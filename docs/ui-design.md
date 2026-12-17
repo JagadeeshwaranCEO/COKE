@@ -1,7 +1,9 @@
 # COKE judge-facing UI — design specification
 
-Status: specification only. No UI exists in the repository yet; this document
-does not modify behaviour. Ground truth for every claim below is the current
+Status: specification, with the Desk MVP (phase 1, §10) implemented in
+`coke/web.py` (server-rendered, stdlib only, localhost), covered by
+`tests/test_web.py` and `scripts/screenshot.py` (PNGs in `screenshots/`).
+Phase 2 items in §5/§10 remain unbuilt and unfaked. Ground truth for every claim below is the current
 Python prototype (`coke/`, `evaluation/`, `README.md`, `PLAN.md`) — a CLI with
 scripted proposals, an optional MCP stdio server, and **no measured model
 results**.

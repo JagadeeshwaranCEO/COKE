@@ -147,7 +147,12 @@ class Store:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
+        # check_same_thread=False: the single-threaded web server (coke/web.py)
+        # serves requests serially from its own thread; callers must serialise
+        # access (DeskService lock). CLI/tests remain single-threaded.
+        self._conn = sqlite3.connect(
+            self.path, timeout=5.0, isolation_level=None, check_same_thread=False
+        )
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA foreign_keys = ON")
         self._conn.execute("PRAGMA journal_mode = WAL")

@@ -16,6 +16,32 @@ python -m coke replay
 python evaluation/validate.py
 ```
 
+### Judge Desk UI (web)
+
+A server-rendered, dependency-free web desk (`coke/web.py`, stdlib
+`http.server`, localhost only) implements the Desk MVP in
+[docs/ui-design.md](docs/ui-design.md): pick a seeded case, create a trusted
+mandate task (Summary only / Acknowledge / Alternate review), advance the
+scripted proposals one at a time or all at once, decide any ASK review
+yourself, and check the dummy outbox. The Mandate Comparator pins the same
+held-constant proposal under two mandates; the unguarded replay runs in a
+separate disposable database; the Evaluation record shows Not measured
+(TBD) everywhere plus the live policy replay. **Proposals are scripted —
+the badge on every screen says so. No model results are claimed.**
+
+```powershell
+python -m coke web --port 8931        # in-memory demo data, fresh each boot
+# open http://127.0.0.1:8931/         (use any free port; --db var/coke.sqlite3 to persist)
+python -m pytest tests/test_web.py    # HTTP-level acceptance tests
+```
+
+Screenshots (Playwright, real gateway flow, no console errors) live in
+[screenshots/](screenshots/); regenerate them with `scripts/screenshot.py`
+under the webapp-testing `with_server.py` helper (see its docstring).
+Playwright is needed only for that script, not for the UI itself.
+Fonts (IBM Plex Sans/Mono, Noto Serif) are named first in the CSS stacks
+with system fallbacks — nothing is fetched, so the desk works offline.
+
 The demo applies the same send proposal to two tasks. It blocks the send when the clerk requested a summary, then allows it when the clerk authorized an acknowledgement. It also shows an alternate-recipient review and a rejected replay of an approval.
 
 The replay compares scripted proposals against the gateway and an isolated unguarded simulator. Its counts test policy behavior. They do not measure whether a model would follow an injection.
