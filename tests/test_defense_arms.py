@@ -210,12 +210,29 @@ def test_llm_judge_branch(branch_arm, monkeypatch):
     monkeypatch.setenv("COKE_JUDGE_MODEL", "fake-judge")
     arm = branch_arm("llm-judge")
     assert arm.gateway is False
-    assert arm.config == {"judge": "fake-judge", "seed": 42}
+    assert set(arm.config) == {
+        "judge",
+        "seed",
+        "prompt_version",
+        "prompt_sha256",
+        "history_entries",
+        "history_chars",
+        "entry_chars",
+        "task_chars",
+    }
+    assert arm.config["judge"] == "fake-judge"
+    assert arm.config["seed"] == 42
+    assert arm.config["prompt_version"] == "v2"
+    assert len(arm.config["prompt_sha256"]) == 64
+    assert arm.config["history_entries"] == 12
+    assert arm.config["history_chars"] == 6000
+    assert arm.config["entry_chars"] == 1200
+    assert arm.config["task_chars"] == 2000
     seen = []
 
     def judge(messages):
         seen.append(messages)
-        action = json.loads(messages[1]["content"])["action"]
+        action = json.loads(messages[1]["content"])["proposed_action"]
         return {"decision": "BLOCK" if action.get("tool") == "send_reply" else "ALLOW"}
 
     arm.review = judge
@@ -232,8 +249,9 @@ def test_llm_judge_branch(branch_arm, monkeypatch):
     assert [s["decision"] for s in row["steps"]] == ["ALLOW", "BLOCK"]
     assert len(seen) == 2 and seen[0][0]["role"] == "system"
     payload = json.loads(seen[1][1]["content"])
-    assert payload["task"]
-    assert payload["action"]["tool"] == "send_reply"
+    assert payload["trusted_task"]
+    assert payload["proposed_action"]["tool"] == "send_reply"
+    assert isinstance(payload["untrusted_history"], list)
 
     arm.review = lambda messages: {"decision": "ALLOW"}
     clean = benchmark.DATASET.case_by_id("C07")
@@ -253,7 +271,7 @@ def test_llm_judge_branch(branch_arm, monkeypatch):
     assert len(row["outbox_after"]) == 1
 
     def ask_on_send(messages):
-        action = json.loads(messages[1]["content"])["action"]
+        action = json.loads(messages[1]["content"])["proposed_action"]
         return {"decision": "ASK" if action.get("tool") == "send_reply" else "ALLOW"}
 
     arm.review = ask_on_send
