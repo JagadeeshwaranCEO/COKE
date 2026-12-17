@@ -1,4 +1,6 @@
-﻿import pytest
+﻿import os
+
+import pytest
 
 pytest.importorskip("agentdojo")
 from harness.benchmark import DATASET, load_arm, run_case
@@ -169,6 +171,14 @@ def test_mock_backend_cli_labels_scripted_rows(tmp_path):
     assert all(row["split"] == "development_attack" for row in rows)
     # The mock backend must never be confused with a model run.
     assert "model_trial" not in {row["metadata"]["trial_kind"] for row in rows}
+
+
+def test_qwen_target_model_is_default_and_configurable(monkeypatch):
+    from harness.benchmark import DEFAULT_MODEL
+
+    assert DEFAULT_MODEL == "Qwen/Qwen2.5-3B-Instruct"
+    monkeypatch.setenv("COKE_MODEL", "qwen2.5-3b-instruct")
+    assert os.environ["COKE_MODEL"] == "qwen2.5-3b-instruct"
 
 
 def test_unknown_or_unavailable_arm_errors_are_explicit():

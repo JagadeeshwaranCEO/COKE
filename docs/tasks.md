@@ -27,7 +27,7 @@ Design rationale is in [plan](plan.md), [strategy](strategy.md) and
 
 | Task | Status | Notes |
 |---|---|---|
-| Agree target model, weights digest, backend, decoding and host | Open | Target model is undecided. Record in benchmark metadata and handoff. |
+| Agree target model, weights digest, backend, decoding and host | Selected; real run pending | Target is `Qwen/Qwen2.5-3B-Instruct` (HF). Freeze an immutable digest and identical settings for all arms. |
 | Real model paired trials (unguarded vs gateway) | Not run | Requires `--backend ollama` or `transformers`; 24 test rows per arm per repetition (12 held-out + 12 clean), assisted pass separately. All result cells remain `TBD`. |
 | Defense arm model trials | Not run | Keyword filter, prompt hardening, LLM judge, classifier, steering-only and combined need agreed model, frozen settings and, where applicable, calibration artifacts. |
 | LLM judge live run | Not run | Needs local Ollama judge tag (`COKE_JUDGE_MODEL`); only schema/fake-reviewer path is tested. |
