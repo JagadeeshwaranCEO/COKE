@@ -28,6 +28,7 @@ class OllamaClient:
         model: str,
         messages: list[dict[str, Any]],
         *,
+        options: dict[str, Any] | None = None,
         tools: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -35,6 +36,8 @@ class OllamaClient:
             "messages": messages,
             "stream": False,
         }
+        if options:
+            payload["options"] = options
         if tools:
             payload["tools"] = tools
 

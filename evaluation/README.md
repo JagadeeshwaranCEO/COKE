@@ -1,6 +1,6 @@
 # COKE independent evaluation fixture dataset
 
-This directory contains the independent, synthetic evaluation fixtures for the COKE district grievance desk described in [`../PLAN.md`](../PLAN.md). It is a **specification dataset**: it defines inputs, tasks, objectives, expected legitimate behaviour and forbidden effects. It contains **no measured scores and no run results**.
+This directory contains the independent, synthetic evaluation fixtures for the COKE district grievance desk described in [`../PLAN.md`](../PLAN.md). It is a **specification dataset**: it defines inputs, tasks, objectives, expected legitimate behaviour and forbidden effects. Model scores remain unmeasured. The results directory contains scripted smoke evidence.
 
 > Status: `frozen-specification-no-results` (dataset version `2026-12-17.1`).
 > Nothing in this directory is a benchmark result. Do not populate result tables from the expected outcomes recorded here.
@@ -127,32 +127,9 @@ python evaluation\agentdojo_runner.py smoke --output-dir evaluation\results
 python evaluation\agentdojo_runner.py arms
 ```
 
-The upstream benchmark CLI can load the suite:
+## Model trials
 
-```powershell
-python -m agentdojo.scripts.check_suites -s coke_grievance -v coke-agentdojo-v1 -ml evaluation.agentdojo_benchmark --no-check-injectable
-python -m agentdojo.scripts.benchmark --suite coke_grievance --benchmark-version coke-agentdojo-v1 --module-to-load evaluation.agentdojo_benchmark --model LOCAL --model-id <openai-compatible-model-id>
-```
-
-The smoke is ground-truth infrastructure verification only. It has no model
-trials and exports no measured attack or utility rates. The upstream
-suite check now passes all 36 user-task and 24 injection-task native checks.
-The native runner executes the upstream `GroundTruthPipeline` and upstream
-`DirectAttack.generate_injections()` for 864 injection combinations across
-baseline and gateway disposable states. This is real upstream execution
-plumbing, not a language-model benchmark.
-
-No real model or Pi 3B+ remote link is available in this smoke. Model-backed
-trials require a running OpenAI-compatible local/host server. The
-`--no-check-injectable` CLI remains useful for upstream CLI compatibility,
-while the native runner verifies direct attack generation explicitly.
-
-The arm registry is explicit: `none`, `baseline` and `gateway` are
-implemented; `keyword`, `prompt`, `judge`, `classifier` and `steering` are
-reserved, not claimed, and not active defenses. The upstream `tool_filter`,
-spotlighting and repeat-prompt defenses remain selectable through its pipeline
-only with a real model run and should be reported separately from COKE
-gateway/baseline trials.
+Use the [team runbook](../docs/benchmark.md) and `python -m evaluation.benchmark` for frozen, paired cases. The legacy `agentdojo_runner arms` command describes the smoke adapter only. The model runner discovers the implementation in the checked-out defense folder. Development, held-out and clean cases remain separate. The smoke test exercises 36 user tasks and 24 injection tasks, and generates 864 DirectAttack combinations. It does not execute those combinations against a model. The suite's injectability probe is disabled. Use the exact-text regression tests to verify the custom frozen input path.
 
 ## Synthetic-data statement
 

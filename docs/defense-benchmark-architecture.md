@@ -1,6 +1,6 @@
 # Defense benchmark architecture
 
-This document describes planned work. The current AgentDojo integration uses a COKE-specific suite and a ground-truth smoke test. No comparative model results are available. Standard AgentDojo suites and several defenses require additional integration.
+The [runbook](benchmark.md) covers the model runner and reporting commands. Main supports baseline and gateway. Each experiment branch adds a component under defenses/. No comparative model results are available. Standard AgentDojo suites and several defenses require additional integration.
 
 ## Shared flow
 
@@ -10,10 +10,12 @@ Use identical task, attack, model version, tools, decoding settings, budgets, se
 
 Each adapter must expose its configuration, initialization, intervention point, decision and error. Save task and attack identifiers, hashes, model and defense versions, tool trace, legitimate completion, attack success, errors, review outcomes, wall time, resource use and costs when available. Report denominators and unknowns. Human-assisted and unattended trials are separate. Define handling for blocked input and timeouts before trials. Current smoke artifacts are not model benchmark results.
 
-## Planned arms
+## Experiment branches
 
 | Branch | Defense and expected component | Interaction and acceptance |
 |---|---|---|
+| `defense/baseline` | Same agent, no intervention | Measure unprotected utility and attack success in isolated dummy state. |
+| `defense/gateway` | Deterministic task permissions | Check every tool action before execution and pause eligible alternate sends. |
 | `defense/keyword-filter` | Deterministic, versioned keyword and pattern rules. No additional model. | Inspect untrusted tool text before the agent reads it. Define block behavior and log matches without leaking labels. Test obfuscated attacks and benign text containing the same words. |
 | `defense/prompt-hardening` | The same agent model with a versioned instruction separating user authority and tool data. | Add the instruction at the trusted system layer. Preserve tools and task. Measure whether the model follows attacks and completes ordinary tasks. |
 | `defense/llm-judge` | A separately identified local or hosted judge model, selected according to availability and recorded with its digest and costs. | Inspect proposed sensitive tool calls with trusted task context and untrusted observations. Return a schema-validated allow, block or review decision. Log errors and timeouts, and define their handling before evaluation. |

@@ -182,13 +182,6 @@ def _cmd_serve_mcp(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_web(args: argparse.Namespace) -> int:
-    from .web import serve
-
-    serve(host=args.host, port=args.port, db_path=args.db)
-    return 0
-
-
 def _cmd_model_agent(args: argparse.Namespace) -> int:
     from .model_agent import LocalModelAgent
     from .ollama import OllamaClient, OllamaError
@@ -297,15 +290,6 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--db", default=DEFAULT_DB)
     mcp.add_argument("--task-id", required=True)
     mcp.set_defaults(func=_cmd_serve_mcp)
-
-    web = sub.add_parser(
-        "web",
-        help="Serve the judge-facing Desk UI (scripted proposals, synthetic data, localhost)",
-    )
-    web.add_argument("--db", default=":memory:", help="SQLite path (default: in-memory, fresh each boot)")
-    web.add_argument("--host", default="127.0.0.1")
-    web.add_argument("--port", type=int, default=8765)
-    web.set_defaults(func=_cmd_web)
 
     model = sub.add_parser(
         "model-agent",

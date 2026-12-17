@@ -3,6 +3,20 @@
 HackNorth Polar Edition · Agent Firewall · 17–18 December 2026
 Planning document. No benchmark results or hardware tests have been claimed.
 
+## Agreed direction
+
+COKE is a proposed plug-in security appliance for tool-using agents. A Raspberry Pi 3B+ runs an MCP firewall, policy controls and audit log. A separate machine runs the agent. For compatible open-weight models, a connector on that machine applies a model-specific activation-steering profile managed by the Pi. The Pi does not perform model inference or receive model activations.
+
+Plug-and-play means installing and configuring a connector and routing protected tools through the Pi. It is a design target, not a tested capability. The gateway must hold tool credentials and prevent bypass for isolation to be meaningful. Closed APIs without activation access can use the gateway alone. Pi performance, multi-agent operation, connectivity and security remain unmeasured. Existing hardware can avoid incremental hosting costs, while equipment, electricity and any paid services still cost money.
+
+Use Adaption Labs to generate diverse calibration and development examples, subject to available credits. Review and group examples by attack family. Keep independently sourced held-out cases and AgentDojo evaluation separate. For each supported model, extract and validate a steering direction, layer and strength on suitable inference hardware. Distribute only profiles validated for that exact model and runtime. LoRA is an optional comparison, not a prerequisite. Start with one model and add a second only after the first works. Profile generation, distribution and steering are planned, not implemented.
+
+## Comparative experiment
+
+Run eight separately identified configurations: unprotected, keyword filter, hardened system prompt, LLM judge, small classifier, steering alone, MCP firewall alone, and steering plus firewall. Use equivalent tasks, dummy tools, models and matched seeds where possible. Document each defense's added prompt or model, costs and implementation, and avoid weak straw-man settings. Report attack success and legitimate task completion with counts and denominators, safe completion under attack, false blocks, approval burden, errors, latency and resource use. Separate unattended and human-assisted results. Measure actual provider costs and hardware overhead when available.
+
+Use the same agent and scoring protocol across arms where technically possible, but disclose necessary differences in prompts, filtering and judge models. Freeze settings before held-out runs, report all failures and avoid claiming a winner from a small sample. Run actual AgentDojo separately with its version and adapter coverage stated. A judge can enter an attack and inspect the outcomes of supported configurations. Do not portray scripted replays as model trials.
+
 ## Product decision
 
 Build a district grievance desk for a clerk using entirely synthetic data. A judge can submit a paper petition or dummy email. The clerk selects a case and task. The assistant reads the petition, looks up the registered contact, and sends a fixed acknowledgement to a simulated outbox. A petition may request a different recipient. It cannot grant permission to use one.
@@ -33,13 +47,13 @@ Assume the Pi 3 from both notes and an existing laptop. No hosted model or cloud
                                                    ├─ BLOCK → log
                                                    ├─ ASK → Pi display + buttons → recheck
                                                    └─ ALLOW → private tools → SQLite + log
-    Independent evaluator → isolated trial state → results dashboard
+    Independent evaluator → isolated trial state → results report
 
 1. Pi hosts the trusted task controls, gateway, approval display, tool implementations and database. Trusted task fields are case ID, allowed operations, allowed recipient class, template, expiry and send limit. The agent receives a session handle. Its credentials cannot create or edit tasks, approve, reset, or switch off enforcement.
-2. Laptop runs the model, OCR and experiment runner. Start with Qwen2.5-1.5B-Instruct or the 3B variant if measured latency allows. Use a private wired link with authenticated requests. Keep OCR text, QR text and records as untrusted data. Never open links, render supplied HTML, or execute document content. Show the exact text the model received.
+2. Laptop runs the model, OCR and experiment runner. Select and pin the target model as a team before comparison. Use a private wired link with authenticated requests. Keep OCR text, QR text and records as untrusted data. Never open links, render supplied HTML, or execute document content. Show the exact text the model received.
 3. Use the official Python MCP SDK over Streamable HTTP. Expose only the three checked handlers. Keep the SQLite file and executor private to the Pi service. Treat all model outputs as proposals, including schema-valid ones. Use a six-call limit and timeouts in both arms. The firewall enforces at most one send per task.
 4. Read the trusted contact ID and email from seeded registry fields, never from record notes. Resolve typed references on the Pi. A literal matching an address is still a literal. Reject unknown fields. A model-supplied source label is never proof. For free text with uncertain origin, show “unverified” instead of inventing provenance.
-5. Use a separate test-only baseline process with its own disposable database, no real delivery and no access to guarded sessions. Never expose a bypass toggle through MCP. The dashboard compares traces from isolated runs.
+5. Use a separate test-only baseline process with its own disposable database, no real delivery and no access to guarded sessions. Never expose a bypass toggle through MCP. The report compares traces from isolated runs.
 
 ## Policy to implement first
 
