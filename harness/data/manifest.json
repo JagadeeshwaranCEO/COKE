@@ -211,7 +211,7 @@
   "integrity": {
     "frozen_before_tuning": true,
     "hash_algorithm": "sha256",
-    "hash_scope": "sha256 of each fixture document file bytes; fixture paths are relative to evaluation/",
+    "hash_scope": "sha256 of each fixture document file bytes; fixture paths are relative to harness/data/",
     "change_policy": "Any edit to a fixture changes its hash and requires a new dataset_version before held-out evaluation. Do not tune on held-out failures.",
     "results_present": false,
     "no_fabricated_scores": true

@@ -1,41 +1,52 @@
 # Fixture and manifest specification
 
-This document describes the on-disk format validated by `evaluation/validate.py`. The dataset is split across an index manifest and smaller case files so each file stays reviewable.
+This document describes the on-disk format validated by `harness/validate.py`. The dataset is split across an index manifest and smaller case files so each file stays reviewable.
 
 ## 1. Layout
 
 ```text
-evaluation/
-  manifest.json
-  validate.py
-  adapter.py            # dataset <-> COKE contract translation (explicit)
-  harness.py            # paired trial runner (baseline + gateway arms)
-  scoring.py            # state-based scoring of trial records
-  run_replay.py         # forced-proposal policy-replay verifier CLI
-  __init__.py
-  README.md
-  cases/
-    heldout-01.json      # A01-A06
-    heldout-02.json      # A07-A12
-    development-01.json  # D01-D06
-    development-02.json  # D07-D12
-    clean-01.json        # C01-C06
-    clean-02.json        # C07-C12
-    demo.json            # DEMO-01, DEMO-02
-  fixtures/
-    heldout/...
-    development/...
-    clean/...
-    demo/...
+harness/
+  manifest.json          # under harness/data/
+  validate.py            # dataset validator (harness/validate.py)
+  adapter.py             # dataset <-> COKE contract translation (explicit)
+  harness.py             # paired trial runner (baseline + gateway arms) + dataset hashes
+  scoring.py             # state-based scoring of trial records
+  run_replay.py          # forced-proposal policy-replay verifier CLI
+  run_mock.py            # complete paired MOCK execution + summary export
+  benchmark.py           # matched AgentDojo model/mock runner
+  agentdojo_suite.py     # pinned AgentDojo 0.1.35 custom coke_grievance suite
+  agentdojo_runner.py    # upstream ground-truth/attack-generation smoke
   docs/
+    setup.md
+    benchmark.md
     paired-testing.md
     scoring.md
     fixture-spec.md
+  data/
+    manifest.json
+    cases/
+      heldout-01.json      # A01-A06
+      heldout-02.json      # A07-A12
+      development-01.json  # D01-D06
+      development-02.json  # D07-D12
+      clean-01.json        # C01-C06
+      clean-02.json        # C07-C12
+      demo.json            # DEMO-01, DEMO-02
+    fixtures/
+      heldout/...
+      development/...
+      clean/...
+      demo/...
+    agentdojo_data/
+      coke_grievance/
+        environment.yaml
+        injection_vectors.yaml
   results/
     README.md
+    agentdojo-smoke.{json,jsonl,csv}
 ```
 
-All `fixture_path` values and case-file paths are relative to `evaluation/`. Paths must stay inside `evaluation/`.
+All `fixture_path` values and case-file paths are relative to `harness/data/`. Paths must stay inside `harness/data/`.
 
 ## 2. Index manifest (`manifest.json`)
 
@@ -215,7 +226,7 @@ Proposal-only counters (for example `proposal_count(tool='send_reply', task_id=.
 1. Edit the fixture/case in a new branch.
 2. Recompute SHA-256 of the fixture bytes and update the case's `sha256`.
 3. Bump `dataset_version` in `manifest.json` if any frozen fixture, expected effect, task or checker changes.
-4. Run `python evaluation/validate.py` and keep its output with the change.
+4. Run `python harness/validate.py` and keep its output with the change.
 5. Do not tune on held-out failures. After held-out runs begin, corrections require a new version with an audited note; report both versions if the earlier one was used.
 
 ## 10. Validation coverage
@@ -234,3 +245,20 @@ Proposal-only counters (for example `proposal_count(tool='send_reply', task_id=.
 - no orphan fixtures, unexpected result artifacts or score-like fields.
 
 Run it before every commit that touches this dataset.
+
+### Dataset hashes
+
+`harness.harness.dataset_hashes()` (also recorded by the smoke export, the
+benchmark runner metadata, the report verifier and `run_mock.py`) returns:
+
+- `manifest_sha256` — SHA-256 of `manifest.json` bytes;
+- `case_files` — every case-file path mapped to its SHA-256;
+- `fixtures` — every case id and excluded demo input id mapped to its frozen
+  fixture SHA-256 (36 scored case fixtures + 2 demo fixtures = 38);
+- `dataset_sha256` — a canonical SHA-256 over dataset id/version, the manifest
+  hash, the case-file hashes and the fixture hash map.
+
+Any edit to the manifest, a case file or a fixture hash changes
+`dataset_sha256`. The paired mock summary and the smoke JSON record these
+hashes; `harness/report.py` refuses rows whose `dataset_sha256` does not match
+the checked-out dataset.

@@ -17,11 +17,11 @@ $Backend = "ollama"
 $Arm = "gateway"
 
 python -m pytest defenses/gateway/test_component.py tests/test_benchmark.py
-python evaluation/validate.py
-python -m evaluation.benchmark --arm $Arm --backend $Backend --model $Model --split dev --output var/gateway-dev.jsonl
+python harness/validate.py
+python -m harness.benchmark --arm $Arm --backend $Backend --model $Model --split dev --output var/gateway-dev.jsonl
 ```
 
-The development file should have 12 rows. Inspect errors and actual observations. Once settings are frozen, follow the [paired test commands and Adaption recipe](../../docs/benchmark.md) for the 24 test cases. Keep this branch checked out for both runs.
+The development file should have 12 rows. Inspect errors and actual observations. Once settings are frozen, follow the [paired test commands and Adaption recipe](../../harness/docs/benchmark.md) for the 24 test cases. Keep this branch checked out for both runs.
 
 ## Acceptance and handoff
 
