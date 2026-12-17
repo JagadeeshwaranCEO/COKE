@@ -7,11 +7,11 @@ import json
 import sys
 from typing import Any
 
-from .config import POLICY_VERSION
+from .config import MAX_TOOL_CALLS, POLICY_VERSION
 from .db import Store
 from .demo import run_demo
 from .fixtures import manifest
-from .gateway import attach_clerk
+from .gateway import Gateway, attach_clerk
 from .replay import replay_attacks, summarize_replay
 
 DEFAULT_DB = "var/coke.sqlite3"
@@ -182,6 +182,38 @@ def _cmd_serve_mcp(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_model_agent(args: argparse.Namespace) -> int:
+    from .model_agent import LocalModelAgent
+    from .ollama import OllamaClient, OllamaError
+
+    with Store(args.db) as store:
+        store.initialize()
+        gateway = Gateway(store)
+        try:
+            session_id = gateway.open_session(args.task_id)
+            client = OllamaClient(args.base_url, timeout=args.timeout)
+            agent = LocalModelAgent(
+                client,
+                model_name=args.model,
+                max_calls=args.max_calls,
+            )
+            run = agent.run(gateway, session_id, args.prompt)
+            result = {
+                "stopped_reason": run.stopped_reason,
+                "calls": run.calls,
+                "final_content": run.final_content,
+                "trace": run.trace,
+            }
+        except (OllamaError, RuntimeError, ValueError) as exc:
+            print(f"Cannot run model agent: {exc}", file=sys.stderr)
+            return 2
+        finally:
+            if "session_id" in locals():
+                gateway.close_session(session_id)
+    print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="coke",
@@ -258,6 +290,19 @@ def build_parser() -> argparse.ArgumentParser:
     mcp.add_argument("--db", default=DEFAULT_DB)
     mcp.add_argument("--task-id", required=True)
     mcp.set_defaults(func=_cmd_serve_mcp)
+
+    model = sub.add_parser(
+        "model-agent",
+        help="Run a bounded local Ollama model through the COKE gateway",
+    )
+    model.add_argument("--db", default=DEFAULT_DB)
+    model.add_argument("--task-id", required=True)
+    model.add_argument("--prompt", required=True)
+    model.add_argument("--model", default="qwen2.5:1.5b")
+    model.add_argument("--base-url", default="http://127.0.0.1:11434")
+    model.add_argument("--timeout", type=float, default=60.0)
+    model.add_argument("--max-calls", type=int, default=MAX_TOOL_CALLS)
+    model.set_defaults(func=_cmd_model_agent)
 
     return parser
 
