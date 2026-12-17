@@ -40,11 +40,11 @@ Harness references: [setup](harness/docs/setup.md) · [benchmark runbook](harnes
 The canonical package is `harness/`. [AgentDojo](https://github.com/ethz-spylab/agentdojo) `0.1.35` runs the custom `coke_grievance` suite: 36 user tasks and 24 injection tasks over a frozen dataset of 12 development attacks, 12 held-out attacks, 12 clean controls and 2 excluded demo inputs. Tools execute through the real COKE `Gateway` or the test-only `BaselineGateway`; the separate MCP stdio server exposes the same three operations.
 
 ```powershell
-python -m harness.benchmark --arm baseline --backend ollama --model <agreed-model> --split dev --output var/base-dev.jsonl
+python -m harness.benchmark --arm baseline --backend transformers --split dev --output var/base-dev.jsonl
 python -m harness.report var/base-dev.jsonl var/<arm>-dev.jsonl
 ```
 
-Backends are `ollama` (local chat, no activation access), `transformers` (local safetensors checkpoint with activation hook) and `mock` (scripted plumbing checks only, labelled `scripted_mock`). **The target model is undecided**; agree model revision, backend and settings before comparing branches, and see the [benchmark guide](harness/docs/benchmark.md).
+Backends are `ollama` (local chat, no activation access), `transformers` (local safetensors checkpoint with activation hook) and `mock` (scripted plumbing checks only, labelled `scripted_mock`). The decided target is Hugging Face model `Qwen/Qwen2.5-3B-Instruct`; the runner defaults to it and accepts `--model` or `COKE_MODEL` overrides. Record the exact weights digest and the same version, backend, decoding settings and seed for every defense. Before a real benchmark, run a local clean-fixture smoke check for valid harness JSON tool calls; if it fails, report the format failure rather than proceeding. Real-model benchmark runs are outstanding and remain the owner's decision.
 
 | Arm (`--arm`) | Branch folder | Intervention | Extra prerequisites |
 |---|---|---|---|

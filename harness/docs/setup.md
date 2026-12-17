@@ -6,6 +6,12 @@ repository root. PowerShell and POSIX shells use the same Python commands.
 
 ## 1. Requirements
 
+The benchmark target is `Qwen/Qwen2.5-3B-Instruct` (Hugging Face). The runner
+uses this as its default; use `--model` or `COKE_MODEL` only for a documented
+equivalent checkpoint or local Ollama tag. Suggested Ollama configuration:
+`qwen2.5-3b-instruct`. Use the same immutable model weights, tokenizer/chat
+template, backend, decoding settings and seed across every defense.
+
 - Python 3.11 or newer (verified on Python 3.13.5, Windows).
 - Git (the defense-arm tests read branch files with `git show`).
 - Optional, per arm:

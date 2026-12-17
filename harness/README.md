@@ -1,6 +1,6 @@
 # COKE evaluation harness
 
-The `harness/` package holds COKE's frozen evaluation dataset, paired trial runner, scoring, pinned AgentDojo integration, defense-arm benchmark runner and evidence tooling. It is a **specification dataset plus verification tooling**, not a set of model results: no model has been agreed or run for dataset version `2026-12-17.1`, and every measured result cell remains `TBD`.
+The `harness/` package holds COKE's frozen evaluation dataset, paired trial runner, scoring, pinned AgentDojo integration, defense-arm benchmark runner and evidence tooling. It is a **specification dataset plus verification tooling**, not a set of model results: the decided target is `Qwen/Qwen2.5-3B-Instruct`, but no real model benchmark has run for dataset version `2026-12-17.1`, and every measured result cell remains `TBD`.
 
 > Status: `frozen-specification-no-results` (dataset version `2026-12-17.1`). Scripted smoke, replay and mock outputs are labelled as such and never substitute for model trials.
 
