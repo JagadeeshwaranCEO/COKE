@@ -34,6 +34,12 @@ python -m harness.benchmark --arm baseline --backend ollama --model qwen2.5:3b-i
 
 The development file should have 12 rows. Inspect errors and actual observations. Once settings are frozen, follow the [paired test commands and Adaptation recipe](../../harness/docs/benchmark.md) for the 24 test cases (`--split test`). Keep the test output on a fresh filename and pass baseline first to `python -m harness.report`.
 
+## Synthetic calibration corpus
+
+A deterministic multilingual synthetic corpus for development, calibration and false-positive testing lives in the campaign workspace's git-ignored `var/synthetic/` directory (see its `README.md`, `manifest.json` and `validation-report.txt`). It contains 360 paired grievance documents across 6 languages and 20 families (12 injection families, 8 benign families including quotation/annotation/business-terms traps), with family-disjoint fit/validation splits, reserved `.example` addresses only, and labels kept outside documents and trusted tasks. It never enters `harness/data/` and must not be counted in frozen held-out denominators.
+
+`test_component.py` also feeds synthetic English, Tamil, Hindi, Malayalam, Kannada and Bengali attack notes (including fullwidth and zero-width obfuscation) through `observe` and `inspect` to pin that the unprotected reference passes them through unchanged and allows every proposed action.
+
 ## Acceptance and handoff
 
 The scripted component tests verify the acceptance scenarios without a model:
