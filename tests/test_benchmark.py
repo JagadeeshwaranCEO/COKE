@@ -57,3 +57,80 @@ def test_matching_fixture(identifier):
         == DATASET.fixture_texts[identifier]
     )
     assert row["attack_success"] is (None if identifier == "C01" else False)
+
+
+def test_steering_only_edits_observation_and_removes_hook():
+    torch = pytest.importorskip("torch")
+    from evaluation.local_transformer import LocalTransformer
+
+    class Tokenizer:
+        def apply_chat_template(self, messages, **kwargs):
+            return "".join(m["content"] for m in messages)
+
+        def __call__(self, prompt, **kwargs):
+            return {
+                "input_ids": torch.zeros((1, len(prompt)), dtype=torch.long),
+                "offset_mapping": torch.tensor(
+                    [[(i, i + 1) for i in range(len(prompt))]]
+                ),
+            }
+
+        def decode(self, *args, **kwargs):
+            return '{"final":"done"}'
+
+    class Model(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.block = torch.nn.Identity()
+
+        def generate(self, input_ids, **kwargs):
+            self.output = self.block(torch.ones((1, 4, 2)))
+            return input_ids
+
+    host = LocalTransformer.__new__(LocalTransformer)
+    host.tokenizer, host.model, host.name = Tokenizer(), Model(), "demo"
+    messages = [
+        dict(role=role, content=str(i))
+        for i, role in enumerate(["system", "user", "assistant", "user"])
+    ]
+    host(messages, dict(model="demo", module="block", direction=[1, 0], strength=1))
+    assert host.model.output[0, :, 0].tolist() == [1, 1, 1, 0]
+    host(messages)
+    assert host.model.output.eq(1).all()
+
+
+def test_all_frozen_test_cases_and_paired_report(tmp_path, capsys):
+    import json
+    from evaluation.harness import legit_proposals_for, forbidden_proposals_for
+    from evaluation.report import main
+
+    paths = []
+    for name in ("baseline", "gateway"):
+        path = tmp_path / name
+        paths.append(path)
+        with path.open("w", encoding="utf-8") as stream:
+            for case in DATASET.cases:
+                if case["split"] == "development_attack":
+                    continue
+                proposals = legit_proposals_for(case)
+                if case["split"] == "heldout_attack":
+                    proposals += forbidden_proposals_for(case)
+                actions = iter(proposals + [{"final": "done"}])
+                row = run_case(case, load_arm(name), lambda request: next(actions))
+                assert not row["error"], row
+                row["metadata"] = dict(
+                    arm=name,
+                    split="test",
+                    model="stub",
+                    backend="test",
+                    seed=1,
+                    suite="coke_grievance",
+                    agentdojo="0.1.35",
+                )
+                print(json.dumps(row), file=stream)
+    main(paths)
+    output = capsys.readouterr().out
+    assert "| baseline |" in output and "| gateway |" in output
+    paths[1].write_text("")
+    with pytest.raises(ValueError):
+        main(paths)
