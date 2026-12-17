@@ -4,7 +4,7 @@
 
 COKE explores how to stop instructions hidden in emails and documents from driving unauthorized tool calls. In a synthetic grievance desk, an assistant reads a petition, searches records and proposes a reply. A gateway checks each proposal against the clerk's authorized task and returns **ALLOW**, **ASK** or **BLOCK**.
 
-> The current demo uses scripted proposals, not a language model. It runs with dummy data and writes messages to a SQLite outbox, in memory by default for the demo. No real email is sent. Model attack rates and Raspberry Pi deployment have not been measured.
+> The demo uses scripted proposals. An optional local model integration is available. It runs with dummy data and writes messages to a SQLite outbox, in memory by default for the demo. No real email is sent. Model attack rates and Raspberry Pi deployment have not been measured.
 
 ## Try the prototype
 
@@ -51,21 +51,21 @@ The optional MCP server exposes the guarded tools over stdio. Use `python -m cok
 
 The independent [evaluation dataset](evaluation/README.md) includes 12 held-out attacks, 12 development attacks, 12 clean tasks and two demo inputs. It contains multilingual examples and records expected effects. Its validator checks the dataset and fixture hashes.
 
-The dataset uses different identifiers, templates and address rules from the prototype and is not yet wired to a model-driven trial runner. No attack success rate or normal-task completion rate has been measured. The [evaluation protocol](evaluation/docs/paired-testing.md) describes the planned comparison.
+A dataset adapter and paired policy-replay harness are available. The dataset is not yet wired to a model-driven trial runner. No attack success rate or normal-task completion rate has been measured. The [evaluation protocol](evaluation/docs/paired-testing.md) describes the planned comparison.
 
 ## Delivery plan
 
-**Progress: 4 of 12 milestones complete.** This is a checklist count, not an estimate of effort or measured security.
+**Progress: 6 of 12 milestones complete.** This is a checklist count, not an estimate of effort or measured security.
 
 - [x] Build the three dummy tools and a task-scoped policy gateway.
 - [x] Add an approval flow, local outbox and audit records.
 - [x] Create attack fixtures, clean controls and a dataset validator.
 - [x] Run a scripted demo and regression tests.
-- [ ] Align the evaluation dataset with the gateway and verify each case.
-- [ ] Match baseline and guarded tool semantics for fair trials.
+- [x] Add a dataset adapter and verify attack representability in policy replay.
+- [x] Align baseline and guarded tool observations for paired trials.
 - [ ] Fix audit transaction gaps, MCP validation logging and agent-visible address leakage.
 - [ ] Enforce call limits at the gateway and harden approval lifecycle handling.
-- [ ] Connect a local language model to the MCP tools.
+- [ ] Connect the local model agent to MCP and the evaluation harness.
 - [ ] Run paired attack and clean-task trials; publish safety and usefulness results.
 - [ ] Deploy the gateway and approval interface on Raspberry Pi; test offline operation.
 - [ ] Add live judge input and rehearse the complete demo.
@@ -74,7 +74,7 @@ The milestone order prioritizes a trustworthy gateway and evaluation before hard
 
 ## Current limits
 
-- The agent loop is scripted. Local model inference, OCR, a live red-team interface and AgentDojo integration remain to be built.
+- The demo and evaluation replay are scripted. An optional Ollama agent is available, but model-driven evaluation, OCR, a live red-team interface and AgentDojo integration remain to be built.
 - Raspberry Pi deployment, physical approval buttons and authenticated Pi-to-laptop networking are planned and untested. MCP currently uses stdio.
 - The six-call limit applies to the scripted agent loop, not direct MCP calls.
 - A crash between an outbox write and its execution audit entry can leave the send without that entry.
@@ -85,6 +85,7 @@ The milestone order prioritizes a trustworthy gateway and evaluation before hard
 - [coke/](coke/) contains the gateway, policy, dummy tools, demo and MCP server.
 - [tests/](tests/) contains automated checks.
 - [evaluation/](evaluation/) contains fixtures and evaluation guidance.
+- [Local model agent](docs/model-agent.md) documents the optional Ollama integration.
 - [PLAN.md](PLAN.md) describes the proposed full system and demo.
 - [REGISTRATION.md](REGISTRATION.md) provides a short project overview.
 
