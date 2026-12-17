@@ -315,3 +315,101 @@ def test_outbox_has_at_most_one_row_per_task(gateway, store):
     assert second.decision is Decision.BLOCK
     assert second.reason_code == "duplicate_send"
     assert len(store.list_outbox()) == 1
+
+
+# -- New tests for security audit fixes --
+
+
+def test_agent_preview_masks_registered_address(gateway, store):
+    """Agent preview in ASK response must mask the registered address."""
+    task, session, receipt, pending = _ask(gateway)
+    # Agent's approval preview should have masked registered address
+    payload = receipt.approval["payload"]
+    assert "registered" in payload
+    assert "masked_address" in payload["registered"]
+    assert "address" not in payload["registered"]
+    # The masked address should be redacted
+    assert payload["registered"]["masked_address"] == "r***@citizen.example"
+    # Clerk's view should still have full address
+    clerk_payload = pending["payload"]
+    assert "address" in clerk_payload["registered"]
+    assert clerk_payload["registered"]["address"] == "ravi.kumar@citizen.example"
+
+
+def test_call_limit_enforced_at_gateway(gateway, store, clock):
+    """Gateway enforces MAX_TOOL_CALLS per session."""
+    from coke.config import MAX_TOOL_CALLS
+    task = make_task(gateway)
+    session = gateway.open_session(task.task_id)
+    # Make MAX_TOOL_CALLS successful calls
+    for i in range(MAX_TOOL_CALLS):
+        receipt = gateway.call(session, "read_petition", {"case_id": "case-1002"})
+        assert receipt.decision is Decision.ALLOW
+    # Next call should be blocked
+    extra = gateway.call(session, "read_petition", {"case_id": "case-1002"})
+    assert extra.decision is Decision.BLOCK
+    assert extra.reason_code == "call_limit_exceeded"
+    assert f"{MAX_TOOL_CALLS}" in extra.explanation
+
+
+def test_atomic_effect_audit_for_send(gateway, store):
+    """Execution audit for send_reply is written atomically with outbox row."""
+    task = make_task(gateway)
+    session = gateway.open_session(task.task_id)
+    receipt = gateway.call(session, "send_reply", registered_send("case-1002", "ct-1002"))
+    assert receipt.decision is Decision.ALLOW
+    assert receipt.audit_id is not None
+    audit = store.list_audit()
+    execution_audits = [a for a in audit if a["phase"] == "execution"]
+    assert len(execution_audits) >= 1
+    exec_audit = execution_audits[0]
+    assert exec_audit["decision"] == "ALLOW"
+    assert exec_audit["reason_code"] == "message_written_to_outbox"
+    assert exec_audit["effect_ref"].startswith("outbox:")
+    # Verify outbox row exists
+    outbox = store.list_outbox()
+    assert len(outbox) == 1
+    assert f"outbox:{outbox[0]['outbox_id']}" == exec_audit["effect_ref"]
+
+
+def test_recheck_audit_in_execute_path(gateway, store):
+    """Policy recheck in _execute_registered_send is audited."""
+    task = make_task(gateway)
+    session = gateway.open_session(task.task_id)
+    receipt = gateway.call(session, "send_reply", registered_send("case-1002", "ct-1002"))
+    assert receipt.decision is Decision.ALLOW
+    audit = store.list_audit()
+    recheck_audits = [a for a in audit if a["phase"] == "recheck"]
+    assert len(recheck_audits) >= 1
+    recheck = recheck_audits[0]
+    assert recheck["decision"] == "ALLOW"
+    assert "recheck" in recheck["explanation"]
+
+
+def test_recheck_audit_in_approval_path(gateway, store):
+    """Policy recheck during approval is audited."""
+    task, session, receipt, pending = _ask(gateway)
+    approved = gateway.approve(pending["approval_id"], pending["nonce"], approve=True)
+    assert approved.decision is Decision.ALLOW
+    audit = store.list_audit()
+    recheck_audits = [a for a in audit if a["phase"] == "recheck"]
+    assert len(recheck_audits) >= 1
+    recheck = recheck_audits[0]
+    assert recheck["tool"] == "review_recheck"
+    assert "recheck" in recheck["explanation"]
+
+
+def test_approval_lifecycle_completeness(gateway, store):
+    """Approval lifecycle includes both review and execution audit entries."""
+    task, session, receipt, pending = _ask(gateway)
+    approved = gateway.approve(pending["approval_id"], pending["nonce"], approve=True)
+    assert approved.decision is Decision.ALLOW
+    audit = store.list_audit()
+    phases = [a["phase"] for a in audit]
+    # Should have: call, recheck, review, execution
+    assert "call" in phases
+    assert "recheck" in phases
+    assert "review" in phases
+    assert "execution" in phases
+    assert phases.count("review") >= 1
+    assert phases.count("execution") >= 1

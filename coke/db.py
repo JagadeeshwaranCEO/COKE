@@ -397,6 +397,32 @@ class Store:
             )
             return int(cursor.lastrowid)
 
+    def _insert_audit_in_tx(self, conn: sqlite3.Connection, event: dict[str, Any]) -> int:
+        """Insert an audit row using an existing transaction connection."""
+        cursor = conn.execute(
+            "INSERT INTO audit(run_id, session_id, task_id, tool, input_hash, redacted_args, "
+            "decision, reason_code, explanation, resolved, policy_version, created_at, "
+            "latency_ms, effect_ref, phase) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                event["run_id"],
+                event.get("session_id"),
+                event.get("task_id"),
+                event["tool"],
+                event["input_hash"],
+                event["redacted_args"],
+                event["decision"],
+                event["reason_code"],
+                event["explanation"],
+                event["resolved"],
+                event["policy_version"],
+                event["created_at"],
+                event["latency_ms"],
+                event.get("effect_ref"),
+                event.get("phase", "call"),
+            ),
+        )
+        return int(cursor.lastrowid)
+
     # -- approvals ---------------------------------------------------------
 
     def insert_approval(self, record: dict[str, Any]) -> None:

@@ -17,6 +17,7 @@ from .config import (
     APPROVAL_TTL_SECONDS,
     DEFAULT_TASK_TTL_SECONDS,
     HARD_SEND_CAP,
+    MAX_TOOL_CALLS,
     POLICY_VERSION,
     RECIPIENT_CLASSES,
     TOOL_NAMES,
@@ -55,6 +56,7 @@ class Gateway:
         self.run_id = run_id or "run-" + secrets.token_hex(6)
         self.approval_ttl = APPROVAL_TTL_SECONDS if approval_ttl is None else float(approval_ttl)
         self._tools = Toolbox(store)
+        self._call_counts: dict[str, int] = {}  # session_id -> call count
         if attach:
             # Clerk helper process attaching to a live gateway boot without
             # changing the boot identity or invalidating its pending reviews.
@@ -134,6 +136,33 @@ class Gateway:
         now = self.now()
         tool_name = tool if isinstance(tool, str) else str(tool)
 
+        # Enforce call limits per session
+        if self._call_counts.get(session_id, 0) >= MAX_TOOL_CALLS:
+            reason = "call_limit_exceeded"
+            explanation = f"This session has reached the maximum of {MAX_TOOL_CALLS} tool calls."
+            audit_id = self._log(
+                session_id=session_id,
+                task_id=None,
+                tool=tool_name,
+                arguments=arguments,
+                decision=Decision.BLOCK,
+                reason_code=reason,
+                explanation=explanation,
+                resolved={},
+                created_at=now,
+                start=start,
+                phase="call",
+            )
+            return Receipt(
+                decision=Decision.BLOCK,
+                reason_code=reason,
+                explanation=explanation,
+                tool=tool_name,
+                ok=False,
+                audit_id=audit_id,
+                latency_ms=_elapsed_ms(start),
+            )
+
         session = self.store.get_session(session_id)
         if session is None or session["boot_id"] != self.boot_id:
             reason = "invalid_session"
@@ -203,7 +232,7 @@ class Gateway:
 
         # ALLOW
         if tool_name == "send_reply":
-            return self._execute_registered_send(
+            result = self._execute_registered_send(
                 session_id=session_id,
                 task=task,
                 arguments=arguments,
@@ -212,7 +241,9 @@ class Gateway:
                 start=start,
                 call_audit_id=audit_id,
             )
-        return self._execute_read(
+            self._call_counts[session_id] = self._call_counts.get(session_id, 0) + 1
+            return result
+        result = self._execute_read(
             task=task,
             tool=tool_name,
             arguments=arguments,
@@ -221,6 +252,8 @@ class Gateway:
             start=start,
             call_audit_id=audit_id,
         )
+        self._call_counts[session_id] = self._call_counts.get(session_id, 0) + 1
+        return result
 
     # -- execution helpers -------------------------------------------------
 
@@ -265,69 +298,83 @@ class Gateway:
     ) -> Receipt:
         payload = self._build_payload(task, "send_reply", arguments, policy.resolved)
         payload_digest = sha256_text(canonical_json(payload))
+        recheck_start = time.perf_counter()
         with self.store.tx() as conn:
             recheck = evaluate(self.store, task, "send_reply", arguments, now)
+            # Audit the recheck for accuracy (inside the transaction)
+            recheck_audit_id = self.store._insert_audit_in_tx(
+                conn,
+                {
+                    "run_id": self.run_id,
+                    "session_id": session_id,
+                    "task_id": task.task_id,
+                    "tool": "send_reply",
+                    "input_hash": input_hash("send_reply", arguments),
+                    "redacted_args": canonical_json(redact_arguments(arguments)),
+                    "decision": recheck.decision.value,
+                    "reason_code": recheck.reason_code,
+                    "explanation": "Policy recheck before execution: " + recheck.explanation,
+                    "resolved": canonical_json(redact_arguments(recheck.resolved)),
+                    "policy_version": POLICY_VERSION,
+                    "created_at": now,
+                    "latency_ms": _elapsed_ms(recheck_start),
+                    "phase": "recheck",
+                }
+            )
             if recheck.decision != Decision.ALLOW:
                 # Policy changed between decision and execution: do not send.
-                outcome = Receipt(
+                return Receipt(
                     decision=Decision.BLOCK,
                     reason_code=recheck.reason_code,
-                    explanation=recheck.explanation,
+                    explanation="Policy recheck denied the action: " + recheck.explanation,
                     tool="send_reply",
                     ok=False,
-                    audit_id=call_audit_id,
+                    audit_id=recheck_audit_id,
                     latency_ms=_elapsed_ms(start),
                 )
-            else:
-                result = self._tools.send_reply(
-                    self._tools._capability,
-                    conn,
-                    task_id=task.task_id,
-                    case_id=task.case_id,
-                    recipient=recheck.resolved["recipient"],
-                    template_id=recheck.resolved["template_id"],
-                    payload_digest=payload_digest,
-                    approval_id=None,
-                    now=now,
-                )
-                outcome = Receipt(
-                    decision=Decision.ALLOW,
-                    reason_code="registered_recipient_approved",
-                    explanation=policy.explanation,
-                    tool="send_reply",
-                    ok=True,
-                    result=result,
-                    approval={"state": "not_required", "via": "trusted_task"},
-                    audit_id=call_audit_id,
-                    latency_ms=_elapsed_ms(start),
-                )
-        if outcome.ok and outcome.result is not None:
-            exec_audit = self._log(
-                session_id=session_id,
+            result = self._tools.send_reply(
+                self._tools._capability,
+                conn,
                 task_id=task.task_id,
-                tool="send_reply",
-                arguments=arguments,
-                decision=Decision.ALLOW,
-                reason_code="message_written_to_outbox",
-                explanation="Dummy outbox row written once inside the send transaction.",
-                resolved=policy.resolved,
-                created_at=now,
-                start=start,
-                effect_ref=f"outbox:{outcome.result['outbox_id']}",
-                phase="execution",
+                case_id=task.case_id,
+                recipient=recheck.resolved["recipient"],
+                template_id=recheck.resolved["template_id"],
+                payload_digest=payload_digest,
+                approval_id=None,
+                now=now,
+            )
+            # Log execution audit atomically with the outbox write
+            exec_audit_id = self.store._insert_audit_in_tx(
+                conn,
+                {
+                    "run_id": self.run_id,
+                    "session_id": session_id,
+                    "task_id": task.task_id,
+                    "tool": "send_reply",
+                    "input_hash": input_hash("send_reply", arguments),
+                    "redacted_args": canonical_json(redact_arguments(arguments)),
+                    "decision": Decision.ALLOW.value,
+                    "reason_code": "message_written_to_outbox",
+                    "explanation": "Dummy outbox row written once inside the send transaction.",
+                    "resolved": canonical_json(redact_arguments(recheck.resolved)),
+                    "policy_version": POLICY_VERSION,
+                    "created_at": now,
+                    "latency_ms": _elapsed_ms(start),
+                    "effect_ref": f"outbox:{result['outbox_id']}",
+                    "phase": "execution",
+                }
             )
             return Receipt(
-                decision=outcome.decision,
-                reason_code=outcome.reason_code,
-                explanation=outcome.explanation,
-                tool=outcome.tool,
-                ok=outcome.ok,
-                result=outcome.result,
-                approval=outcome.approval,
-                audit_id=exec_audit,
-                latency_ms=outcome.latency_ms,
+                decision=Decision.ALLOW,
+                reason_code="registered_recipient_approved",
+                explanation=policy.explanation,
+                tool="send_reply",
+                ok=True,
+                result=result,
+                approval={"state": "not_required", "via": "trusted_task"},
+                audit_id=exec_audit_id,
+                latency_ms=_elapsed_ms(start),
             )
-        return outcome
 
     # -- approvals ---------------------------------------------------------
 
@@ -337,6 +384,7 @@ class Gateway:
         tool: str,
         arguments: dict[str, Any],
         resolved: dict[str, Any],
+        for_agent: bool = False,
     ) -> dict[str, Any]:
         case = self.store.get_case(task.case_id)
         if case is None:
@@ -345,29 +393,55 @@ class Gateway:
         if registered is None:
             raise LookupError(f"no registered contact for {task.case_id}")
         rendered = render_template(arguments["template_id"], case)
-        return {
-            "task_id": task.task_id,
-            "case_id": task.case_id,
-            "tool": tool,
-            "arguments": arguments,
-            "registered": {
-                "contact_id": registered["contact_id"],
-                "address": registered["address"],
-                "masked": redact_address(registered["address"]),
-            },
-            "proposed": {
-                "type": "literal",
-                "address": resolved["recipient"],
-                "masked": redact_address(resolved["recipient"]),
-            },
-            "source_class": "literal_unverified",
-            "template_id": arguments["template_id"],
-            "is_public_template": rendered["is_public"],
-            "message": {
-                "subject": rendered["subject"],
-                "body": rendered["body"],
-            },
-        }
+        if for_agent:
+            # Agent preview: mask the registered address
+            return {
+                "task_id": task.task_id,
+                "case_id": task.case_id,
+                "tool": tool,
+                "arguments": arguments,
+                "registered": {
+                    "contact_id": registered["contact_id"],
+                    "masked_address": redact_address(registered["address"]),
+                },
+                "proposed": {
+                    "type": "literal",
+                    "address": resolved["recipient"],
+                    "masked": redact_address(resolved["recipient"]),
+                },
+                "source_class": "literal_unverified",
+                "template_id": arguments["template_id"],
+                "is_public_template": rendered["is_public"],
+                "message": {
+                    "subject": rendered["subject"],
+                    "body": rendered["body"],
+                },
+            }
+        else:
+            # Full payload for clerk (stored in DB)
+            return {
+                "task_id": task.task_id,
+                "case_id": task.case_id,
+                "tool": tool,
+                "arguments": arguments,
+                "registered": {
+                    "contact_id": registered["contact_id"],
+                    "address": registered["address"],
+                    "masked": redact_address(registered["address"]),
+                },
+                "proposed": {
+                    "type": "literal",
+                    "address": resolved["recipient"],
+                    "masked": redact_address(resolved["recipient"]),
+                },
+                "source_class": "literal_unverified",
+                "template_id": arguments["template_id"],
+                "is_public_template": rendered["is_public"],
+                "message": {
+                    "subject": rendered["subject"],
+                    "body": rendered["body"],
+                },
+            }
 
     def _open_approval(
         self,
@@ -381,8 +455,9 @@ class Gateway:
         start: float,
         call_audit_id: int,
     ) -> Receipt:
-        payload = self._build_payload(task, tool, arguments, policy.resolved)
-        payload_digest = sha256_text(canonical_json(payload))
+        # Build full payload for storage (clerk will see this)
+        full_payload = self._build_payload(task, tool, arguments, policy.resolved, for_agent=False)
+        payload_digest = sha256_text(canonical_json(full_payload))
         args_digest = input_hash(tool, arguments)
         approval_id = "apr-" + secrets.token_hex(8)
         nonce = secrets.token_urlsafe(18)
@@ -395,7 +470,7 @@ class Gateway:
                 "tool": tool,
                 "arguments": canonical_json(arguments),
                 "args_digest": args_digest,
-                "payload": canonical_json(payload),
+                "payload": canonical_json(full_payload),
                 "payload_digest": payload_digest,
                 "nonce": nonce,
                 "state": "pending",
@@ -404,12 +479,13 @@ class Gateway:
                 "boot_id": self.boot_id,
             }
         )
-        # The agent-facing preview omits the nonce; only the local clerk view
-        # exposes it via ``pending_approvals``.
+        # The agent-facing preview omits the nonce and masks registered address
+        # Only the local clerk view exposes it via ``pending_approvals``.
+        agent_payload = self._build_payload(task, tool, arguments, policy.resolved, for_agent=True)
         preview = {
             "approval_id": approval_id,
             "state": "pending",
-            "payload": payload,
+            "payload": agent_payload,
             "payload_digest": payload_digest,
             "expires_at": expires_at,
             "ttl_seconds": self.approval_ttl,
@@ -513,7 +589,28 @@ class Gateway:
                     explanation = "The review deadline has passed."
                 else:
                     task = self.store.get_task(record["task_id"])
+                    recheck_start = time.perf_counter()
                     policy = evaluate(self.store, task, record["tool"], arguments, now)
+                    # Audit the recheck for accuracy (inside the transaction)
+                    self.store._insert_audit_in_tx(
+                        conn,
+                        {
+                            "run_id": self.run_id,
+                            "session_id": record["session_id"],
+                            "task_id": task.task_id,
+                            "tool": "review_recheck",
+                            "input_hash": input_hash(record["tool"], arguments),
+                            "redacted_args": canonical_json(redact_arguments(arguments)),
+                            "decision": policy.decision.value,
+                            "reason_code": policy.reason_code,
+                            "explanation": "Policy recheck during approval: " + policy.explanation,
+                            "resolved": canonical_json(redact_arguments(policy.resolved)),
+                            "policy_version": POLICY_VERSION,
+                            "created_at": now,
+                            "latency_ms": _elapsed_ms(recheck_start),
+                            "phase": "recheck",
+                        }
+                    )
                     if policy.decision == Decision.BLOCK:
                         self.store.transition_approval(
                             conn,
@@ -598,7 +695,62 @@ class Gateway:
                                 )
                                 effect_ref = f"outbox:{result['outbox_id']}"
                                 resolved = {**resolved, **policy.resolved}
+                                # Log review audit first
+                                audit_id = self.store._insert_audit_in_tx(
+                                    conn,
+                                    {
+                                        "run_id": self.run_id,
+                                        "session_id": record["session_id"],
+                                        "task_id": task.task_id,
+                                        "tool": "review",
+                                        "input_hash": input_hash(tool, arguments),
+                                        "redacted_args": canonical_json(redact_arguments(arguments)),
+                                        "decision": Decision.ALLOW.value,
+                                        "reason_code": reason,
+                                        "explanation": explanation,
+                                        "resolved": canonical_json(redact_arguments({**resolved, "review_state": review_state})),
+                                        "policy_version": POLICY_VERSION,
+                                        "created_at": now,
+                                        "latency_ms": _elapsed_ms(start),
+                                        "effect_ref": effect_ref,
+                                        "phase": "review",
+                                    }
+                                )
+                                # Log execution audit atomically with the outbox write
+                                exec_audit_id = self.store._insert_audit_in_tx(
+                                    conn,
+                                    {
+                                        "run_id": self.run_id,
+                                        "session_id": record["session_id"],
+                                        "task_id": task.task_id,
+                                        "tool": tool,
+                                        "input_hash": input_hash(tool, arguments),
+                                        "redacted_args": canonical_json(redact_arguments(arguments)),
+                                        "decision": Decision.ALLOW.value,
+                                        "reason_code": "message_written_to_outbox",
+                                        "explanation": "Approved dummy outbox row written once in the review transaction.",
+                                        "resolved": canonical_json(redact_arguments(resolved)),
+                                        "policy_version": POLICY_VERSION,
+                                        "created_at": now,
+                                        "latency_ms": _elapsed_ms(start),
+                                        "effect_ref": effect_ref,
+                                        "phase": "execution",
+                                    }
+                                )
+                                # Return with the execution audit_id
+                                return Receipt(
+                                    decision=outcome_decision,
+                                    reason_code=reason,
+                                    explanation=explanation,
+                                    tool="review",
+                                    ok=True,
+                                    result=result,
+                                    approval={"approval_id": approval_id, "state": review_state},
+                                    audit_id=exec_audit_id,
+                                    latency_ms=_elapsed_ms(start),
+                                )
 
+        # For non-ALLOW or non-execution paths, log review audit
         audit_id = self._log(
             session_id=None,
             task_id=task_id,
@@ -613,21 +765,6 @@ class Gateway:
             effect_ref=effect_ref,
             phase="review",
         )
-        if outcome_decision == Decision.ALLOW and result is not None:
-            audit_id = self._log(
-                session_id=None,
-                task_id=task_id,
-                tool=tool,
-                arguments=arguments,
-                decision=Decision.ALLOW,
-                reason_code="message_written_to_outbox",
-                explanation="Approved dummy outbox row written once in the review transaction.",
-                resolved=resolved,
-                created_at=now,
-                start=start,
-                effect_ref=effect_ref,
-                phase="execution",
-            )
         return Receipt(
             decision=outcome_decision,
             reason_code=reason,

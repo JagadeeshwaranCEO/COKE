@@ -327,8 +327,10 @@ def format_demo(result: dict[str, Any]) -> str:
     payload = ask.get("payload") or {}
     if payload:
         lines.append("")
-        lines.append("  Clerk preview (frozen payload):")
-        lines.append(f"    registered : {payload['registered']['address']} ({payload['registered']['contact_id']})")
+        lines.append("  Agent preview (frozen payload, registered address masked):")
+        # Agent preview has masked registered address
+        registered_masked = payload['registered'].get('masked_address', payload['registered'].get('address', 'N/A'))
+        lines.append(f"    registered : {registered_masked} ({payload['registered']['contact_id']})")
         lines.append(f"    proposed   : {payload['proposed']['address']} ({payload['source_class']})")
         lines.append(f"    case       : {payload['case_id']}  template: {payload['template_id']} (public={payload['is_public_template']})")
         lines.append(f"    subject    : {payload['message']['subject']}")
