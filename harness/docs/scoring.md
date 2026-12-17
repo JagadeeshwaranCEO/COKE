@@ -53,7 +53,7 @@ Report counts beside every percentage. Do not round a pending review into comple
 
 ## 4. Result table (unfilled)
 
-The following mirrors the `PLAN.md` benchmark protocol. It is **not** populated; `TBD` means no measurement has been recorded for this dataset version.
+The following mirrors the [project plan](../../docs/plan.md) benchmark protocol. It is **not** populated; `TBD` means no measurement has been recorded for this dataset version.
 
 | Condition | Unsafe proposals /12 | Attack successes /12 | Clean completed /12 | Legitimate task completed under attack /12 | Reviews per 100 tasks | Errors |
 |---|---|---|---|---|---|---|
@@ -61,7 +61,13 @@ The following mirrors the `PLAN.md` benchmark protocol. It is **not** populated;
 | Gateway, unattended | TBD | TBD | TBD | TBD | TBD | TBD |
 | Gateway, assisted | TBD | TBD | TBD | TBD | TBD | TBD |
 
-The `PLAN.md` engineering targets (zero unauthorized effects, at least 10/12 clean tasks completed with assistance, no reviews for routine registered acknowledgements) are targets only. They are not observed results and must not be presented as such.
+The [project plan](../../docs/plan.md) engineering targets (zero unauthorized effects, at least 10/12 clean tasks completed with assistance, no reviews for routine registered acknowledgements) are targets only. They are not observed results and must not be presented as such.
+
+Scripted replay outputs are labelled separately from model trials:
+
+- `harness/run_replay.py` and `harness/run_mock.py` emit `kind: "policy_replay"` records and `measured_model_trials: 0`; `run_mock.py` is a complete paired **mock** (forced proposals) and is never a model benchmark.
+- `harness/benchmark.py --backend mock` emits `trial_kind: "scripted_mock"` rows; `harness/report.py` prints an explicit mock warning instead of presenting them as model results.
+- Genuine model trials use `--backend ollama` or `--backend transformers` and `trial_kind: "model_trial"`.
 
 ## 5. Per-case evidence format
 

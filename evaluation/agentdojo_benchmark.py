@@ -1,13 +1,8 @@
-"""Registration entrypoint for upstream AgentDojo CLI.
+"""Compatibility shim for :mod:`harness.agentdojo_benchmark`."""
 
-Load with:
-    python -m agentdojo.scripts.benchmark \
-      --module-to-load evaluation.agentdojo_benchmark \
-      --benchmark-version coke-agentdojo-v1 \
-      --suite coke_grievance ...
-"""
+import harness.agentdojo_benchmark as _impl
+from harness.agentdojo_benchmark import *  # noqa: F401,F403
 
-from .agentdojo_suite import BENCHMARK_VERSION, SUITE_NAME, task_suite
-from agentdojo.task_suite import register_suite
 
-register_suite(task_suite, BENCHMARK_VERSION)
+def __getattr__(name):
+    return getattr(_impl, name)

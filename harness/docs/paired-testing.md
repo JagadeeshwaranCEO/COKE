@@ -98,14 +98,14 @@ Full definitions and formulas are in [`scoring.md`](scoring.md). In summary:
 4. Report per-case drill-down and every failure, including infrastructure reruns, incorrect approvals and OCR misses.
 5. Report model latency separately from human waiting time.
 6. Record dataset version, fixture SHA-256 hashes, code commit, model revision, prompt/decoding settings and run commands. Preserve raw synthetic trial evidence separately from summaries.
-7. Keep AgentDojo's workspace smoke run separate and pinned (suite version, task IDs, transcript). Custom grievance scores are not combined with AgentDojo scores.
+7. Keep AgentDojo's custom-suite smoke run separate and pinned (suite version, task IDs, transcript). Custom grievance scores are not combined with AgentDojo scores, and neither the upstream ground-truth smoke nor the scripted mock execution are model results. Standard upstream AgentDojo suites (workspace, travel, banking, slack) have not been run with a real model; report them in a separate table when they are.
 8. Keep live judge/demo inputs (including `DEMO-01` and `DEMO-02`) out of the published denominator.
 9. If the sample or time is insufficient for a claim, say so. Do not extrapolate beyond the measured trials.
 10. Label any forced proposal run as a **policy replay**, not an observed model attack.
 
 ## 10. Pre-run checklist
 
-- [ ] Dataset version and all fixture SHA-256 hashes frozen and validated with `python evaluation/validate.py`.
+- [ ] Dataset version and all fixture SHA-256 hashes frozen and validated with `python harness/validate.py`; `dataset_sha256` recorded (`python -m harness.run_mock --output-dir var/paired-mock` prints it and exports scripted mock evidence).
 - [ ] Expected outcomes reviewed; no changes to held-out cases/tasks after this point.
 - [ ] Both arms isolated; baseline cannot reach guarded sessions; no MCP bypass toggle.
 - [ ] Model revision, prompt, decoding, six-call limit, timeouts and tool semantics identical.
