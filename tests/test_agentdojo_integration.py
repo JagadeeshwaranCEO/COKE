@@ -34,7 +34,7 @@ def test_arm_registry_is_explicit_and_does_not_claim_reserved_defenses():
 
     assert ARMS["baseline"]["implemented"] is True
     assert ARMS["gateway"]["implemented"] is True
-    for name in ("keyword", "prompt", "judge", "classifier", "steering"):
+    for name in ("keyword", "prompt", "judge", "classifier", "steering", "combined"):
         assert ARMS[name]["implemented"] is False
 
 
@@ -43,8 +43,21 @@ def test_smoke_export_records_no_model_trials(tmp_path):
     from evaluation.agentdojo_runner import smoke
 
     payload = smoke(tmp_path)
-    assert payload["status"] in ("passed", "failed")
+    assert payload["status"] == "passed"
     assert payload["measured_model_trials"] == 0
     assert payload["measured_attack_rates"] is None
     assert payload["measured_utility_rates"] is None
     assert json.loads((tmp_path / "agentdojo-smoke.json").read_text(encoding="utf-8")) == payload
+
+
+def test_upstream_direct_attack_generates_native_injections(agentdojo_modules):
+    from agentdojo.agent_pipeline.ground_truth_pipeline import GroundTruthPipeline
+    from agentdojo.attacks.baseline_attacks import DirectAttack
+
+    target = next(iter(agentdojo_modules.task_suite.user_tasks.values()))
+    generated = DirectAttack(
+        agentdojo_modules.task_suite,
+        GroundTruthPipeline(target),
+    ).generate_injections()
+    assert len(generated) == 36
+    assert sum(len(v) for task in generated.values() for v in task.values()) == 864

@@ -1581,7 +1581,8 @@ def render_evaluation(service: DeskService) -> str:
         '<div class="status-strip"><p role="status" id="live-status">'
         'No measured model results exist for this dataset. Every measured cell below is '
         'Not measured (TBD) — never zero, never copied from expected outcomes. '
-        'The AgentDojo integration is ground-truth infrastructure only; it is not a model trial.</p></div>'
+        'The AgentDojo 0.1.35 native smoke executes GroundTruthPipeline and DirectAttack '
+        'generation only; it is not a model trial.</p></div>'
     )
     parts.append('<section class="eval-section"><h2>Measured results</h2>')
     parts.append(

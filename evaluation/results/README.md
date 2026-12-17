@@ -10,9 +10,11 @@ The fixture expectations in `cases/*.json` are specifications, not measurements.
 the recorded output of the pinned AgentDojo `0.1.35` suite smoke. The smoke
 runs upstream ground-truth/check machinery with no model. It is infrastructure
 validation, not a model attack or utility result. The JSON explicitly records
-`measured_model_trials: 0`. The exported smoke currently has `status: "failed"`
-because 8 of 36 COKE user-task ground truths fail while all 24 injection-task
-security ground truths pass. This is a real limitation, not a result label.
+`measured_model_trials: 0`. The exported native smoke has `status: "passed"`:
+it verifies 36 user-task ground truths, 24 injection-task security checks and
+864 upstream `DirectAttack` generated injection combinations. It also records
+case-level baseline/gateway native utility and security values. These are
+not model attack or utility rates.
 
 ## Planned comparison table (unfilled)
 

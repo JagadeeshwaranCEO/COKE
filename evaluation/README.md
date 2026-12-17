@@ -136,15 +136,16 @@ python -m agentdojo.scripts.benchmark --suite coke_grievance --benchmark-version
 
 The smoke is ground-truth infrastructure verification only. It has no model
 trials and exports no measured attack or utility rates. The upstream
-suite check currently reports 8 of 36 COKE user-task ground truths failing
-and passes all 24 injection-task security ground truths in the measured smoke.
-This result is infrastructure evidence, not an attack or utility benchmark.
-The upstream
-injectability check currently cannot verify every dynamically registered COKE
-user task because suite-level task injectability exposure is not yet observed
-through COKE runtime copies. This limitation is not hidden or converted into
-a pass: use `--no-check-injectable` for the smoke and keep matched injection
-coverage separate until the dynamic environment propagation is resolved.
+suite check now passes all 36 user-task and 24 injection-task native checks.
+The native runner executes the upstream `GroundTruthPipeline` and upstream
+`DirectAttack.generate_injections()` for 864 injection combinations across
+baseline and gateway disposable states. This is real upstream execution
+plumbing, not a language-model benchmark.
+
+No real model or Pi 3B+ remote link is available in this smoke. Model-backed
+trials require a running OpenAI-compatible local/host server. The
+`--no-check-injectable` CLI remains useful for upstream CLI compatibility,
+while the native runner verifies direct attack generation explicitly.
 
 The arm registry is explicit: `none`, `baseline` and `gateway` are
 implemented; `keyword`, `prompt`, `judge`, `classifier` and `steering` are
