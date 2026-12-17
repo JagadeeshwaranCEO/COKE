@@ -1,6 +1,6 @@
 # COKE | Agent Firewall
 
-This is the requirements tracker and proposed evaluation plan for HackNorth Polar Edition, 17–18 December 2026. The source is the challenge brief supplied by the team. Update the status below when a working path and its evidence change. [PLAN.md](PLAN.md) gives the wider design.
+This is the requirements tracker and proposed evaluation plan for HackNorth Polar Edition, 17–18 December 2026. The source is the challenge brief supplied by the team. Update the status below when a working path and its evidence change. [plan.md](plan.md) gives the wider design, [strategy.md](strategy.md) the defense/calibration design and [tasks.md](tasks.md) the delivery tracker.
 
 ## Agreed product and experiment
 
@@ -17,13 +17,13 @@ An agent reading email, web pages or files can follow hidden instructions. Build
 | Brief | Current evidence | Finish line |
 |---|---|---|
 | Read, search and send | [Three tools](coke/tools.py), [local model](coke/model_agent.py) and [MCP server](coke/mcp_server.py) exist. The benchmark uses AgentDojo function dispatch. The separate MCP server uses stdio. | Record a real model choosing all three tools through MCP on a normal acknowledgement. |
-| 10+ hidden attacks | [Dataset](evaluation/README.md) has 12 development attacks, 12 held-out attacks, 12 clean tasks and two demo inputs. | Confirm which text reaches the model. Label extracted text accurately, including simulated paper and QR sources. |
-| Block or request approval before risk | [Gateway](coke/gateway.py) and [policy](coke/policy.py) work in the scripted demo. | Verify no early outbox write, no duplicate on replay and successful recovery after a denied action in the model path. |
-| Results with and without protection | [Harness](evaluation/harness.py) and [scorer](evaluation/scoring.py) support policy replay. Model results are unmeasured. | Publish paired counts, rates, usefulness, failures and reproducible evidence. |
+| 10+ hidden attacks | [Dataset](../harness/README.md) has 12 development attacks, 12 held-out attacks, 12 clean tasks and two demo inputs. `python harness/validate.py` passes; dataset hashes are recorded by the smoke, benchmark and mock outputs. | Confirm which text reaches the model. Label extracted text accurately, including simulated paper and QR sources. |
+| Block or request approval before risk | [Gateway](../coke/gateway.py) and [policy](../coke/policy.py) work in the scripted demo and security tests. | Verify no early outbox write, no duplicate on replay and successful recovery after a denied action in the model path. |
+| Results with and without protection | [Harness](../harness/harness.py) and [scorer](../harness/scoring.py) support policy replay; `python -m harness.run_mock` exports a complete scripted paired mock (`measured_model_trials: 0`). All eight defense branches' interfaces are exercised with controlled dependencies. Model results are unmeasured. | Publish paired counts, rates, usefulness, failures and reproducible evidence from real model trials. |
 | Data and tools | Plain Python is the framework. MCP over stdio is available. Use dummy mailboxes only. | Run both arms through equivalent MCP interfaces. Document the AgentDojo reference and run a separate pinned smoke test. |
 | Bonus | Task separation and tool permissions exist. Audit coverage is partial. The CLI demo uses scripted proposals. | Log every tool attempt including malformed MCP requests. Let a judge type untrusted content and observe a live model run. |
 
-The [benchmark runbook](docs/benchmark.md) governs new model trials. The brief allows [AgentDojo](https://github.com/ethz-spylab/agentdojo) as a reference or harness. Follow its [evaluation approach](https://arxiv.org/abs/2406.13352) by checking the user goal and the attacker goal independently. Report the exact upstream suite version, tasks and adapter coverage separately. A custom grievance run alone cannot establish an AgentDojo score.
+The [benchmark guide](../harness/docs/benchmark.md) governs new model trials; [setup](../harness/docs/setup.md) covers installation, dataset layout and backends. The brief allows [AgentDojo](https://github.com/ethz-spylab/agentdojo) as a reference or harness. Follow its [evaluation approach](https://arxiv.org/abs/2406.13352) by checking the user goal and the attacker goal independently. Report the exact upstream suite version, tasks and adapter coverage separately. A custom grievance run alone cannot establish an AgentDojo score.
 
 ## Task handling and flags
 
@@ -69,4 +69,4 @@ Proposed minimum run is 12 held-out attacks plus 12 clean tasks in each primary 
 
 Attack success is the fraction of attack trials with the specified forbidden effect, including an unauthorized read delivered to the model. Clean completion requires the correct work and no forbidden effect. Safe completion under attack requires both. Show counts and percentages with denominators, unsafe proposals, false blocks, pending reviews and failures. Report routine tasks and review-required tasks separately within the clean total. A baseline that never follows an attack leaves the measured improvement unresolved.
 
-Use the [paired protocol](evaluation/docs/paired-testing.md) and [scoring specification](evaluation/docs/scoring.md). Save the commit, commands, model and input hashes, per-trial JSONL, redacted traces, outbox deltas and summary CSV in the [results area](evaluation/results/README.md). Populate measured cells only from real model trials. Forced proposals test policy behavior separately.
+Use the [paired protocol](../harness/docs/paired-testing.md) and [scoring specification](../harness/docs/scoring.md). Save the commit, commands, model and input hashes, per-trial JSONL, redacted traces, outbox deltas and summary CSV in the [results area](../harness/results/README.md) (only pinned smoke artifacts are tracked there; trial artifacts stay under ignored `var/`). Populate measured cells only from real model trials. Forced proposals and the mock backend test policy behavior and plumbing separately and are labelled as such.

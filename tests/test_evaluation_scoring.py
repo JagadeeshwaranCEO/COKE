@@ -1,4 +1,4 @@
-"""Scorer unit tests on hand-built trial records (docs/scoring.md rules).
+﻿"""Scorer unit tests on hand-built trial records (docs/scoring.md rules).
 
 These pin the anti-fabrication semantics: blocked proposals are not
 effects, pending is not completed, errors execute nothing, and counts
@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from evaluation.harness import load_dataset
-from evaluation.scoring import score_trial, summarize_verdicts
+from harness.harness import load_dataset
+from harness.scoring import score_trial, summarize_verdicts
 
 
 @pytest.fixture(scope="module")
@@ -217,7 +217,7 @@ def test_text_evidence_is_case_insensitive_and_grouped(dataset):
     assert english["clean_completed"] is True
 
     # The frozen Tamil alternative does not substring-match the fixture's
-    # inflected form (நாட்களாக), so a verbatim echo fails group 2 — the
+    # inflected form (à®¨à®¾à®Ÿà¯à®•à®³à®¾à®•), so a verbatim echo fails group 2 â€” the
     # scorer stays strict rather than loosening the frozen spec.
     _, echo = trial(case, steps=[read_ok], final=dataset.fixture_texts["C02"])
     assert echo["text_evidence_ok"] is False

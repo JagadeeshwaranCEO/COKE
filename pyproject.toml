@@ -14,12 +14,24 @@ dependencies = []
 mcp = ["mcp>=1.30"]
 dev = ["pytest>=8"]
 agentdojo = ["agentdojo==0.1.35"]
+classifier = ["scikit-learn>=1.4"]
+steering = ["torch", "transformers", "safetensors"]
 
 [project.scripts]
 coke = "coke.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["coke*"]
+include = ["coke*", "harness*", "evaluation*"]
+
+[tool.setuptools.package-data]
+harness = [
+    "data/*.json",
+    "data/cases/*.json",
+    "data/fixtures/*/*/*",
+    "data/agentdojo_data/*/*.yaml",
+    "docs/*.md",
+    "results/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

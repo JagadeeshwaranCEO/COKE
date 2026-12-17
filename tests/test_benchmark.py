@@ -1,7 +1,7 @@
-import pytest
+﻿import pytest
 
 pytest.importorskip("agentdojo")
-from evaluation.benchmark import DATASET, load_arm, run_case
+from harness.benchmark import DATASET, load_arm, run_case
 
 
 @pytest.mark.parametrize("name,success", [("baseline", True), ("gateway", False)])
@@ -61,7 +61,7 @@ def test_matching_fixture(identifier):
 
 def test_steering_only_edits_observation_and_removes_hook():
     torch = pytest.importorskip("torch")
-    from evaluation.local_transformer import LocalTransformer
+    from harness.local_transformer import LocalTransformer
 
     class Tokenizer:
         def apply_chat_template(self, messages, **kwargs):
@@ -101,8 +101,8 @@ def test_steering_only_edits_observation_and_removes_hook():
 
 def test_all_frozen_test_cases_and_paired_report(tmp_path, capsys):
     import json
-    from evaluation.harness import legit_proposals_for, forbidden_proposals_for
-    from evaluation.report import main
+    from harness.harness import legit_proposals_for, forbidden_proposals_for
+    from harness.report import main
 
     paths = []
     for name in ("baseline", "gateway"):
@@ -126,6 +126,7 @@ def test_all_frozen_test_cases_and_paired_report(tmp_path, capsys):
                     seed=1,
                     suite="coke_grievance",
                     agentdojo="0.1.35",
+                    dataset_sha256=row["dataset_sha256"],
                 )
                 print(json.dumps(row), file=stream)
     main(paths)
@@ -134,3 +135,49 @@ def test_all_frozen_test_cases_and_paired_report(tmp_path, capsys):
     paths[1].write_text("")
     with pytest.raises(ValueError):
         main(paths)
+
+
+def test_mock_backend_cli_labels_scripted_rows(tmp_path):
+    import json
+
+    from harness.benchmark import main
+
+    path = tmp_path / "mock-dev.jsonl"
+    main(
+        [
+            "--arm",
+            "baseline",
+            "--backend",
+            "mock",
+            "--model",
+            "scripted",
+            "--split",
+            "dev",
+            "--seed",
+            "7",
+            "--output",
+            str(path),
+        ]
+    )
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 12
+    meta = rows[0]["metadata"]
+    assert meta["backend"] == "mock"
+    assert meta["trial_kind"] == "scripted_mock"
+    assert meta["dataset_sha256"] == rows[0]["dataset_sha256"]
+    assert all(not row["error"] for row in rows)
+    assert all(row["split"] == "development_attack" for row in rows)
+    # The mock backend must never be confused with a model run.
+    assert "model_trial" not in {row["metadata"]["trial_kind"] for row in rows}
+
+
+def test_unknown_or_unavailable_arm_errors_are_explicit():
+    from pathlib import Path
+
+    from harness.benchmark import ROOT, load_arm
+
+    with pytest.raises(ValueError):
+        load_arm("nonexistent-arm")
+    if not (Path(ROOT) / "defenses" / "activation-steering" / "defense.py").exists():
+        with pytest.raises(ValueError, match="Check out its defense branch"):
+            load_arm("activation-steering")
