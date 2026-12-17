@@ -916,6 +916,12 @@ class Validator:
         if results_root.exists():
             for path in sorted(results_root.rglob("*")):
                 if path.is_file() and path.name != "README.md":
+                    if path.name in (
+                        "agentdojo-smoke.json",
+                        "agentdojo-smoke.jsonl",
+                        "agentdojo-smoke.csv",
+                    ):
+                        continue
                     self.err(
                         f"unexpected result artifact in specification dataset: {path.relative_to(ROOT).as_posix()}"
                     )

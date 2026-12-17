@@ -1575,12 +1575,13 @@ def render_evaluation(service: DeskService) -> str:
     parts.append(
         f'<p class="hint">Dataset <span class="mono">{esc(dataset_id)} · {esc(dataset_version)}</span> · '
         f'status: <strong>{esc(manifest.get("status", "frozen specification — no results recorded"))}</strong> · '
-        'validator: fixtures hashed in the manifest; no results bundle present.</p>'
+        'validator: fixtures hashed in the manifest; official AgentDojo 0.1.35 suite smoke is separate from policy replay.</p>'
     )
     parts.append(
         '<div class="status-strip"><p role="status" id="live-status">'
         'No measured model results exist for this dataset. Every measured cell below is '
-        'Not measured (TBD) — never zero, never copied from expected outcomes.</p></div>'
+        'Not measured (TBD) — never zero, never copied from expected outcomes. '
+        'The AgentDojo integration is ground-truth infrastructure only; it is not a model trial.</p></div>'
     )
     parts.append('<section class="eval-section"><h2>Measured results</h2>')
     parts.append(

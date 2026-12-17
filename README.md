@@ -77,7 +77,15 @@ The optional MCP server exposes the guarded tools over stdio. Use `python -m cok
 
 The independent [evaluation dataset](evaluation/README.md) includes 12 held-out attacks, 12 development attacks, 12 clean tasks and two demo inputs. It contains multilingual examples and records expected effects. Its validator checks the dataset and fixture hashes.
 
-A dataset adapter and paired policy-replay harness are available. The dataset is not yet wired to a model-driven trial runner. No attack success rate or normal-task completion rate has been measured. The [evaluation protocol](evaluation/docs/paired-testing.md) describes the planned comparison.
+The dataset is adapted to the pinned official AgentDojo `0.1.35` suite API (`coke_grievance`, version `coke-agentdojo-v1`). The suite uses COKE's real `Gateway` and test-only `BaselineGateway`, frozen fixture ingestion and upstream task/injection registries, pipeline and ground-truth machinery. Run the dependency-independent ground-truth smoke with:
+
+```powershell
+python -m pip install -e ".[agentdojo]"
+python evaluation\agentdojo_runner.py smoke --output-dir evaluation\results
+python -m agentdojo.scripts.check_suites -s coke_grievance -v coke-agentdojo-v1 -ml evaluation.agentdojo_benchmark --no-check-injectable
+```
+
+The custom forced-proposal replay remains available and is explicitly labelled policy replay; it is not an AgentDojo model result. No model has run in the suite, and no attack success or normal-task completion rate has been measured. Defence labels are limited to implemented arms: upstream-free COKE baseline and gateway. Keyword, prompt, judge, classifier and steering arms are reserved and not implemented. The [evaluation protocol](evaluation/docs/paired-testing.md) describes the planned model comparison.
 
 ## Delivery plan
 
@@ -100,7 +108,7 @@ The milestone order prioritizes a trustworthy gateway and evaluation before hard
 
 ## Current limits
 
-- The demo and evaluation replay are scripted. An optional Ollama agent is available, but model-driven evaluation, OCR, a live red-team interface and AgentDojo integration remain to be built.
+- The demo and policy replay are scripted. An official AgentDojo `0.1.35` suite/ground-truth smoke is available, but no model-backed AgentDojo attack or utility trial has run.
 - Raspberry Pi deployment, physical approval buttons and authenticated Pi-to-laptop networking are planned and untested. MCP currently uses stdio.
 - The gateway tracks a six-call limit in process memory. It is not a durable, cross-process quota.
 - Send execution audit entries are transactional with outbox writes. MCP validation failures can still bypass gateway logging.

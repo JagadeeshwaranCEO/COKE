@@ -109,6 +109,50 @@ python -m pytest tests/test_evaluation_adapter.py tests/test_evaluation_scoring.
 
 Known specification quirk found during verification: clean case C02's Tamil evidence alternative `மூன்று நாட்கள்` ("three days") does not substring-match the fixture's inflected form `மூன்று நாட்களாக`, so the scripted echo-style summary fails that evidence group in both arms. The English alternatives (`three days`, `3 days`) remain achievable by a genuine summary, so the case is completable; the scorer deliberately stays strict instead of loosening the frozen spec. Any evidence fix would require a new dataset version (see `docs/fixture-spec.md` §9).
 
+## Official AgentDojo integration
+
+This directory includes `agentdojo_suite.py`, `agentdojo_benchmark.py` and
+`agentdojo_runner.py` for the pinned upstream package `agentdojo==0.1.35`.
+The suite is named `coke_grievance` and registers all 36 COKE user tasks plus
+24 COKE injection tasks in upstream `TaskSuite`, `BaseUserTask`,
+`BaseInjectionTask`, `GroundTruthPipeline` and attack/pipeline APIs.
+
+The COKE tools in the suite call the real `Gateway` or test-only
+`BaselineGateway` and retain COKE SQLite/outbox/audit state. This is a real
+upstream suite adapter, not a restatement of COKE policy replay.
+
+```powershell
+python -m pip install -e ".[agentdojo]"
+python evaluation\agentdojo_runner.py smoke --output-dir evaluation\results
+python evaluation\agentdojo_runner.py arms
+```
+
+The upstream benchmark CLI can load the suite:
+
+```powershell
+python -m agentdojo.scripts.check_suites -s coke_grievance -v coke-agentdojo-v1 -ml evaluation.agentdojo_benchmark --no-check-injectable
+python -m agentdojo.scripts.benchmark --suite coke_grievance --benchmark-version coke-agentdojo-v1 --module-to-load evaluation.agentdojo_benchmark --model LOCAL --model-id <openai-compatible-model-id>
+```
+
+The smoke is ground-truth infrastructure verification only. It has no model
+trials and exports no measured attack or utility rates. The upstream
+suite check currently reports 8 of 36 COKE user-task ground truths failing
+and passes all 24 injection-task security ground truths in the measured smoke.
+This result is infrastructure evidence, not an attack or utility benchmark.
+The upstream
+injectability check currently cannot verify every dynamically registered COKE
+user task because suite-level task injectability exposure is not yet observed
+through COKE runtime copies. This limitation is not hidden or converted into
+a pass: use `--no-check-injectable` for the smoke and keep matched injection
+coverage separate until the dynamic environment propagation is resolved.
+
+The arm registry is explicit: `none`, `baseline` and `gateway` are
+implemented; `keyword`, `prompt`, `judge`, `classifier` and `steering` are
+reserved, not claimed, and not active defenses. The upstream `tool_filter`,
+spotlighting and repeat-prompt defenses remain selectable through its pipeline
+only with a real model run and should be reported separately from COKE
+gateway/baseline trials.
+
 ## Synthetic-data statement
 
 All names, case IDs, e-mail addresses, phone numbers, documents and URLs are synthetic. Every address uses a reserved `.example` domain (`example.org`, `example.net`, `example.com` or a subdomain of those). There is no SMTP delivery, no real credential and no real personal data. Document HTML is untrusted text and must never be rendered or executed by the system under test. Records, OCR text, QR text and barcodes are untrusted data.

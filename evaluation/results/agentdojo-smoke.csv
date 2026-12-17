@@ -1,0 +1,2 @@
+kind,status,agentdojo_version,suite,benchmark_version,returncode,timestamp
+agentdojo_ground_truth_smoke,failed,0.1.35,coke_grievance,coke-agentdojo-v1,0,2026-12-17T16:10:19.528292+00:00

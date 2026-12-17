@@ -13,6 +13,7 @@ dependencies = []
 [project.optional-dependencies]
 mcp = ["mcp>=1.30"]
 dev = ["pytest>=8"]
+agentdojo = ["agentdojo==0.1.35"]
 
 [project.scripts]
 coke = "coke.cli:main"

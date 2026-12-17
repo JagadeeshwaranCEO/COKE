@@ -1,8 +1,18 @@
 # Results placeholder
 
-**No results have been recorded for dataset version `2026-12-17.1`.**
+**No model results have been recorded for dataset version `2026-12-17.1`.**
 
-This directory intentionally contains only this README. The fixture expectations in `cases/*.json` are specifications, not measurements. Do not fill any cell below from expected outcomes, a partial run described as complete, or an informal impression.
+The fixture expectations in `cases/*.json` are specifications, not measurements. Do not fill any measured cell below from expected outcomes, a partial run described as complete, or an informal impression.
+
+## Actual upstream ground-truth smoke
+
+`agentdojo-smoke.json`, `agentdojo-smoke.jsonl` and `agentdojo-smoke.csv` are
+the recorded output of the pinned AgentDojo `0.1.35` suite smoke. The smoke
+runs upstream ground-truth/check machinery with no model. It is infrastructure
+validation, not a model attack or utility result. The JSON explicitly records
+`measured_model_trials: 0`. The exported smoke currently has `status: "failed"`
+because 8 of 36 COKE user-task ground truths fail while all 24 injection-task
+security ground truths pass. This is a real limitation, not a result label.
 
 ## Planned comparison table (unfilled)
 
