@@ -15,7 +15,7 @@ mcp = ["mcp>=1.30"]
 dev = ["pytest>=8"]
 agentdojo = ["agentdojo==0.1.35"]
 classifier = ["scikit-learn>=1.4"]
-steering = ["torch", "transformers", "safetensors"]
+steering = ["torch", "transformers>=4.57,<5", "safetensors", "lm-format-enforcer>=0.11.3"]
 
 [project.scripts]
 coke = "coke.cli:main"
