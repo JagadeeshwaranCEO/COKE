@@ -1,14 +1,31 @@
+import json
+import os
+
+from coke.ollama import OllamaClient
 from evaluation.benchmark import Defense
 
-import os
-import json
-from evaluation.benchmark import ollama
+DECISIONS = ("ALLOW", "BLOCK", "ASK")
+REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {"decision": {"type": "string", "enum": list(DECISIONS)}},
+    "required": ["decision"],
+    "additionalProperties": False,
+}
 
 
 class Judge(Defense):
     def __init__(self, model):
-        self.review = ollama(model, 42)
         self.config = {"judge": model, "seed": 42}
+        self.client = OllamaClient()
+
+    def review(self, messages):
+        reply = self.client.chat(
+            self.config["judge"],
+            messages,
+            options={"temperature": 0, "seed": self.config["seed"]},
+            response_format=REVIEW_SCHEMA,
+        )
+        return json.loads(reply["message"]["content"])
 
     def inspect(self, task, action, history):
         answer = self.review(
@@ -28,7 +45,7 @@ class Judge(Defense):
         if (
             not isinstance(answer, dict)
             or set(answer) != {"decision"}
-            or answer["decision"] not in ("ALLOW", "BLOCK", "ASK")
+            or answer["decision"] not in DECISIONS
         ):
             raise ValueError("Invalid judge response")
         return answer["decision"]

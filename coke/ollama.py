@@ -30,6 +30,7 @@ class OllamaClient:
         *,
         options: dict[str, Any] | None = None,
         tools: list[dict[str, Any]] | None = None,
+        response_format: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         payload: dict[str, Any] = {
             "model": model,
@@ -40,6 +41,8 @@ class OllamaClient:
             payload["options"] = options
         if tools:
             payload["tools"] = tools
+        if response_format is not None:
+            payload["format"] = response_format
 
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         http_request = request.Request(
