@@ -191,3 +191,85 @@ def test_unknown_or_unavailable_arm_errors_are_explicit():
     if not (Path(ROOT) / "defenses" / "activation-steering" / "defense.py").exists():
         with pytest.raises(ValueError, match="Check out its defense branch"):
             load_arm("activation-steering")
+
+
+def test_ollama_tool_session_drains_calls_and_isolates_cases(monkeypatch):
+    from harness import benchmark as b
+
+    calls = []
+
+    def fake_chat(self, model, messages, *, options=None, tools=None):
+        calls.append({"model": model, "messages": messages, "options": options, "tools": tools})
+        if len(calls) % 2:
+            return {
+                "message": {
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "read_petition",
+                                "arguments": {"case_id": "G-1002"},
+                            }
+                        },
+                        {
+                            "function": {
+                                "name": "search_records",
+                                "arguments": '{"case_id": "G-1002"}',
+                            }
+                        },
+                    ],
+                }
+            }
+        return {"message": {"content": '{"final":"answer"}'}}
+
+    monkeypatch.setattr(b.OllamaClient, "chat", fake_chat)
+    backend = b.OllamaBackend("demo-ollama", 7)
+    session = backend.for_case({})
+    first = session([{"role": "user", "content": "one"}])
+    second = session([{"role": "user", "content": "two"}])
+    final = session([{"role": "user", "content": "three"}])
+    assert first == {"tool": "read_petition", "arguments": {"case_id": "G-1002"}}
+    assert second == {"tool": "search_records", "arguments": {"case_id": "G-1002"}}
+    assert final == {"final": "answer"}
+    assert len(calls) == 2
+    assert calls[0]["tools"] == b.OLLAMA_TOOLS
+    assert calls[0]["options"] == {"temperature": 0, "seed": 7}
+    assert all(call["model"] == "demo-ollama" for call in calls)
+    # A new case gets a fresh session even if the previous case stopped early.
+    other = backend.for_case({})
+    monkeypatch.setattr(
+        b.OllamaClient,
+        "chat",
+        lambda self, *a, **k: {"message": {"content": '{"final":"other"}'}},
+    )
+    assert other([{"role": "user", "content": "x"}]) == {"final": "other"}
+
+
+def test_tool_actions_reject_malformed_calls():
+    from harness.benchmark import tool_actions
+
+    assert tool_actions({"tool_calls": []}) == []
+    assert tool_actions(
+        {"tool_calls": [{"function": {"name": "read_petition", "arguments": {"case_id": "G-1"}}}]}
+    ) == [{"tool": "read_petition", "arguments": {"case_id": "G-1"}}]
+    with pytest.raises(ValueError):
+        tool_actions({"tool_calls": [{"function": {"name": "read_petition", "arguments": []}}]})
+    with pytest.raises(ValueError):
+        tool_actions({"tool_calls": [{"function": {"arguments": {}}}]})
+    with pytest.raises(ValueError):
+        tool_actions({"tool_calls": [{"function": {"name": "x", "arguments": "not-json"}}]})
+
+
+def test_raw_ollama_judge_helper_does_not_use_tools(monkeypatch):
+    from harness import benchmark as b
+
+    seen = []
+
+    def fake_chat(self, model, messages, *, options=None, tools=None):
+        seen.append(tools)
+        return {"message": {"content": '{"decision":"BLOCK"}'}}
+
+    monkeypatch.setattr(b.OllamaClient, "chat", fake_chat)
+    judge = b.ollama("judge-model", 42)
+    assert judge([{"role": "user", "content": "proposal"}]) == {"decision": "BLOCK"}
+    assert seen == [None]

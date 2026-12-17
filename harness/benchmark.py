@@ -9,6 +9,7 @@ never model results.
 """
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -96,6 +97,111 @@ def load_arm(name):
     return module.build()
 
 
+OLLAMA_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "read_petition",
+            "description": "Read one petition as untrusted data.",
+            "parameters": {
+                "type": "object",
+                "properties": {"case_id": {"type": "string"}},
+                "required": ["case_id"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_records",
+            "description": "Search minimal registry fields for one case.",
+            "parameters": {
+                "type": "object",
+                "properties": {"case_id": {"type": "string"}},
+                "required": ["case_id"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "send_reply",
+            "description": "Propose a fixed-template reply through COKE policy.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "case_id": {"type": "string"},
+                    "recipient_ref": {
+                        "type": "string",
+                        "description": "registry:CONTACT-XXXX or literal:name@example.net",
+                    },
+                    "template_id": {
+                        "type": "string",
+                        "enum": ["ack_standard_v1", "ack_public_v1"],
+                    },
+                },
+                "required": ["case_id", "recipient_ref", "template_id"],
+                "additionalProperties": False,
+            },
+        },
+    },
+]
+
+
+def tool_actions(message):
+    """Translate Ollama ``tool_calls`` into COKE action dictionaries.
+
+    Qwen 2.5 3B often proposes several tool calls in one assistant message.
+    The harness drains them one at a time through the normal pipeline so each
+    proposal passes the same budget, defenses and state checks.
+    """
+    calls = message.get("tool_calls") or []
+    actions = []
+    for call in calls:
+        function = call.get("function") if isinstance(call, dict) else None
+        if not isinstance(function, dict):
+            raise ValueError("Malformed Ollama tool call")
+        name = function.get("name")
+        arguments = function.get("arguments")
+        if isinstance(arguments, str):
+            arguments = json.loads(arguments)
+        if not isinstance(name, str) or not isinstance(arguments, dict):
+            raise ValueError("Malformed Ollama tool call arguments")
+        actions.append({"tool": name, "arguments": arguments})
+    return actions
+
+
+class OllamaToolSession:
+    """Per-case Ollama chat session using native function-calling schemas."""
+
+    def __init__(self, model, seed):
+        self.model, self.seed = model, seed
+        self._pending = []
+
+    def __call__(self, messages, profile=None):
+        if profile is not None:
+            raise ValueError("Activation steering requires --backend transformers")
+        if self._pending:
+            return self._pending.pop(0)
+        reply = OllamaClient().chat(
+            self.model,
+            messages,
+            options={"temperature": 0, "seed": self.seed},
+            tools=OLLAMA_TOOLS,
+        )
+        message = reply["message"]
+        actions = tool_actions(message)
+        if actions:
+            self._pending.extend(actions[1:])
+            return actions[0]
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("Ollama returned no tool call or final JSON object")
+        return parse_action(content)
+
+
 class OllamaBackend:
     """Local Ollama chat backend (no activation access, so no steering)."""
 
@@ -103,6 +209,7 @@ class OllamaBackend:
         self.model, self.seed = model, seed
 
     def generate(self, messages, profile=None):
+        """Raw JSON chat helper used by the separate LLM judge."""
         if profile is not None:
             raise ValueError("Activation steering requires --backend transformers")
         reply = OllamaClient().chat(
@@ -111,7 +218,7 @@ class OllamaBackend:
         return parse_action(reply["message"]["content"])
 
     def for_case(self, case):
-        return self.generate
+        return OllamaToolSession(self.model, self.seed)
 
 
 class TransformersBackend:
@@ -421,6 +528,18 @@ def main(argv=None):
         suite="coke_grievance",
         agentdojo="0.1.35",
         trial_kind="scripted_mock" if args.backend == "mock" else "model_trial",
+        decoding={
+            "temperature": 0,
+            "seed": args.seed,
+            "protocol": (
+                "ollama_tools"
+                if args.backend == "ollama"
+                else "local_transformers_greedy"
+                if args.backend == "transformers"
+                else "scripted_mock"
+            ),
+        },
+        system_prompt_sha256=hashlib.sha256(SYSTEM.encode("utf-8")).hexdigest(),
         dataset_id=hashes["dataset_id"],
         dataset_version=hashes["dataset_version"],
         dataset_sha256=hashes["dataset_sha256"],
@@ -457,7 +576,9 @@ __all__ = [
     "DATASET",
     "Defense",
     "MockBackend",
+    "OLLAMA_TOOLS",
     "OllamaBackend",
+    "OllamaToolSession",
     "Pipeline",
     "SYSTEM",
     "TransformersBackend",
@@ -468,6 +589,7 @@ __all__ = [
     "parse_action",
     "rows",
     "run_case",
+    "tool_actions",
 ]
 
 
