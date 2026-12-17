@@ -4,7 +4,7 @@
 
 COKE explores how to stop instructions hidden in emails and documents from driving unauthorized tool calls. In a synthetic grievance desk, an assistant reads a petition, searches records and proposes a reply. A gateway checks each proposal against the clerk's authorized task and returns **ALLOW**, **ASK** or **BLOCK**.
 
-> The current demo uses scripted proposals, not a language model. It runs entirely with dummy data and writes messages to a local SQLite outbox. No real email is sent. Model attack rates and Raspberry Pi deployment have not been measured.
+> The current demo uses scripted proposals, not a language model. It runs with dummy data and writes messages to a SQLite outbox, in memory by default for the demo. No real email is sent. Model attack rates and Raspberry Pi deployment have not been measured.
 
 ## Try the prototype
 
@@ -27,7 +27,7 @@ python -m pip install -e ".[dev,mcp]"
 python -m pytest
 ```
 
-## How it works
+## Architecture
 
 ```text
 Trusted clerk ──> task permissions ──────────────┐
@@ -51,7 +51,26 @@ The optional MCP server exposes the guarded tools over stdio. Use `python -m cok
 
 The independent [evaluation dataset](evaluation/README.md) includes 12 held-out attacks, 12 development attacks, 12 clean tasks and two demo inputs. It contains multilingual examples and records expected effects. Its validator checks the dataset and fixture hashes.
 
-The dataset is not yet wired to a model-driven trial runner. No attack success rate or normal-task completion rate has been measured. The [evaluation protocol](evaluation/docs/paired-testing.md) describes the planned comparison.
+The dataset uses different identifiers, templates and address rules from the prototype and is not yet wired to a model-driven trial runner. No attack success rate or normal-task completion rate has been measured. The [evaluation protocol](evaluation/docs/paired-testing.md) describes the planned comparison.
+
+## Delivery plan
+
+**Progress: 4 of 12 milestones complete.** This is a checklist count, not an estimate of effort or measured security.
+
+- [x] Build the three dummy tools and a task-scoped policy gateway.
+- [x] Add an approval flow, local outbox and audit records.
+- [x] Create attack fixtures, clean controls and a dataset validator.
+- [x] Run a scripted demo and regression tests.
+- [ ] Align the evaluation dataset with the gateway and verify each case.
+- [ ] Match baseline and guarded tool semantics for fair trials.
+- [ ] Fix audit transaction gaps, MCP validation logging and agent-visible address leakage.
+- [ ] Enforce call limits at the gateway and harden approval lifecycle handling.
+- [ ] Connect a local language model to the MCP tools.
+- [ ] Run paired attack and clean-task trials; publish safety and usefulness results.
+- [ ] Deploy the gateway and approval interface on Raspberry Pi; test offline operation.
+- [ ] Add live judge input and rehearse the complete demo.
+
+The milestone order prioritizes a trustworthy gateway and evaluation before hardware integration. Camera input, AgentDojo and activation steering are optional extensions described in [PLAN.md](PLAN.md).
 
 ## Current limits
 
