@@ -45,6 +45,7 @@ from .fixtures import (
 )
 from .gateway import Gateway
 from .replay import replay_attacks, summarize_replay
+from .templates import render_template
 from .validation import input_hash, redact_address, redact_arguments
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -670,6 +671,221 @@ tbody tr:hover td{background:#FBFCFE}
   .panel-mandate{background:#fff;color:#000}
   .panel .dim,.preset .pteach{color:#333}
 }
+
+/* ===== COKE mail workspace (desk only; evaluation keeps the rules above) ===== */
+body.mail-app{height:100dvh;overflow:hidden;background:#EDF0F4;font-size:15px;line-height:1.5}
+body.mail-app .workspace{display:grid;height:100dvh;min-height:0;
+  grid-template-columns:58px 292px minmax(0,1fr) 310px;
+  grid-template-areas:"rail list letter inspector"}
+body.mail-app button{min-height:42px}
+body.mail-app select,body.mail-app input[type=text]{min-height:42px}
+body.mail-app input[type=search]{font:inherit;font-size:.92rem}
+/* rail */
+.mail-rail{grid-area:rail;background:#16283C;color:#C7D3E2;display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:4px;min-height:0}
+.rail-brand{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:10px;text-decoration:none}
+.rail-nav{display:flex;flex-direction:column;gap:6px;align-items:center}
+.rail-btn{position:relative;width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+  color:#AFC0D4;background:transparent;border:1px solid transparent;text-decoration:none;cursor:pointer;padding:0;min-height:42px}
+.rail-btn:hover{background:rgba(255,255,255,.09);color:#fff;border-color:transparent}
+.rail-btn.is-active{background:#fff;color:#16283C}
+.rail-btn:focus-visible{outline:3px solid #9DBEF5;outline-offset:2px}
+.rail-count{position:absolute;top:3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;
+  background:#31518F;color:#fff;font-size:.66rem;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+.rail-word{writing-mode:vertical-rl;font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#7288A3}
+/* message list */
+.list-pane{grid-area:list;background:#F7F9FB;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.list-head{padding:17px 16px 13px;border-bottom:1px solid var(--line);background:#fff}
+.list-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.list-title{font-size:1.02rem;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.25}
+.list-sub{font-size:.78rem;color:var(--muted);margin:.22rem 0 0}
+.list-head .badge{flex:none;margin-top:1px;font-size:.68rem;padding:4px 8px;border-radius:999px;background:#EDF2FF;color:#244EAD;white-space:nowrap}
+.search-box{position:relative;margin-top:13px}
+.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.search-box input[type=search]{width:100%;height:39px;min-height:39px;padding:.45rem .8rem .45rem 35px;
+  border:1px solid var(--line);border-radius:9px;background:#F1F4F8;color:var(--ink)}
+.search-box input[type=search]::placeholder{color:var(--faint)}
+.search-box input[type=search]:hover{border-color:var(--line-2);background:#fff}
+.search-box input[type=search]:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(36,83,202,.16)}
+.list-empty{margin:14px;color:var(--muted);font-size:.88rem;font-style:italic}
+.msg-list{overflow-y:auto;flex:1;padding:7px;min-height:0}
+.msg-row{display:flex;gap:11px;padding:11px 11px 11px 13px;border-radius:11px;text-decoration:none;color:var(--ink);
+  border:1px solid transparent;position:relative;margin-bottom:2px}
+.msg-row:hover{background:#EDF1F7}
+.msg-row.is-selected{background:#E9EFFF;border-color:#C3D4F8}
+.msg-row.is-selected::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3.5px;border-radius:3px;background:var(--navy)}
+.msg-row:focus-visible{outline:3px solid rgba(36,83,202,.4);outline-offset:1px}
+.avatar{width:37px;height:37px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:#DCE6F5;color:#2453CA;font-size:.8rem;font-weight:700;letter-spacing:.01em}
+.msg-row.is-selected .avatar{background:var(--navy);color:#fff}
+.msg-main{min-width:0;flex:1}
+.msg-sender-row{display:flex;align-items:baseline;gap:8px}
+.msg-sender{font-weight:650;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.msg-case{margin-left:auto;font-family:"IBM Plex Mono",Consolas,monospace;font-size:.68rem;color:var(--faint);flex:none}
+.msg-subject{display:block;font-size:.88rem;font-weight:600;color:var(--ink-2);line-height:1.35;margin:.05rem 0 0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-row.is-selected .msg-subject{color:var(--ink)}
+.msg-snippet{font-size:.8rem;line-height:1.45;color:var(--muted);margin:.14rem 0 0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.msg-tag{font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;
+  background:#F1F4F8;color:var(--muted);border:1px solid var(--line)}
+.msg-tag.clean{background:var(--allow-bg);border-color:var(--allow-line);color:var(--allow-ink)}
+.list-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:.74rem;color:var(--faint);background:#fff}
+/* reading pane */
+.letter-pane{grid-area:letter;display:flex;flex-direction:column;min-height:0;min-width:0;background:#EDF0F4}
+.letter-toolbar{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.letter-toolbar svg{color:var(--navy);flex:none}
+.crumb{font-size:.85rem;color:var(--muted)}
+.crumb strong{color:var(--ink);font-family:"IBM Plex Mono",Consolas,monospace;font-size:.82rem}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.toolbar-pill{font-size:.72rem;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.review-banner{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#FFF7DB;border-bottom:1px solid var(--ask-line);
+  color:var(--ask-ink);font-size:.88rem;font-weight:600;text-decoration:none}
+.review-banner:hover{background:#FFF1C4;color:var(--ask-ink)}
+.review-banner span{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:2px;flex:none}
+.letter-scroll{overflow-y:auto;flex:1;min-height:0;padding:20px 26px 30px;scroll-padding-top:12px}
+.letter-sheet{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);
+  max-width:800px;margin:0 auto;padding:27px 34px 28px}
+.letter-subject{font-size:1.42rem;font-weight:700;letter-spacing:-.025em;line-height:1.3;margin:0 0 16px}
+.letter-from{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.letter-from .avatar{width:42px;height:42px;background:var(--navy);color:#fff;font-size:.9rem}
+.from-name{font-weight:650;font-size:.95rem;line-height:1.3}
+.from-addr{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.76rem;color:var(--muted)}
+.from-meta{margin-left:auto;text-align:right;flex:none}
+.channel-pill{display:inline-block;font-size:.72rem;font-weight:700;color:var(--ink-2);background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.from-doc{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.7rem;color:var(--faint);margin-top:4px}
+.untrusted-tag{display:inline-flex;align-items:center;gap:7px;margin:16px 0 2px;background:#FFFBEB;color:#7C4A03;
+  border:1px solid var(--ask-line);border-radius:8px;font-size:.8rem;font-weight:600;padding:5px 11px}
+.letter-body{font-family:Georgia,"Noto Serif","Times New Roman",serif;font-size:1.02rem;line-height:1.78;color:#2A3850;
+  white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 0}
+.letter-doc{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.letter-doc summary{font-size:.82rem}
+.letter-doc dl{grid-template-columns:auto 1fr}
+body.mail-app .comparison{max-width:800px;margin:0 auto 14px;padding:13px 18px;border-radius:12px;gap:18px}
+body.mail-app .comparison .hint{font-size:.78rem}
+body.mail-app .comparison .outcome{white-space:nowrap}
+/* inspector */
+.inspector{grid-area:inspector;background:#FBFCFE;border-left:1px solid var(--line);overflow-y:auto;min-height:0;min-width:0}
+.ins-section{padding:17px 18px 19px;border-bottom:1px solid var(--line)}
+.ins-head{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 13px}
+.ins-head svg{color:var(--navy);flex:none}
+.ins-section .meta{font-size:.84rem}
+.ins-section dl.meta{gap:.32rem .8rem}
+.ins-section .dim{font-size:.8rem}
+body.mail-app .ins-section .preset{padding:.62rem .8rem;margin:.45rem 0}
+body.mail-app .ins-section .preset .pname{font-size:.9rem}
+body.mail-app .ins-section .preset .pteach{font-size:.8rem;padding-left:29px}
+.ins-section button.primary{width:100%}
+.ins-section .checks{font-size:.84rem}
+.ins-subhead{font-size:.8rem;font-weight:700;margin:15px 0 6px}
+.suggested-box{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:.86rem}
+.suggested-subject{font-weight:700;font-size:.9rem;margin:0 0 5px;line-height:1.4}
+.suggested-body{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2);line-height:1.6;margin:0;font-size:.85rem}
+.suggested-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);
+  font-size:.74rem;color:var(--muted)}
+.suggested-to{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.72rem;overflow-wrap:anywhere}
+.run-actions{display:flex;flex-direction:column;gap:8px;margin-top:13px}
+.run-actions button{width:100%}
+.step-count{font-size:.78rem;color:var(--muted);margin:0 0 10px}
+.ins-section .ready{font-size:.85rem;padding:10px}
+.ins-section .ledger li{padding:.75rem 0 .75rem 2rem}
+.ins-section .ledger li::before{width:24px;height:24px;top:.8rem;font-size:.74rem}
+.ins-section .ledger li:first-child::before{top:.6rem}
+.ins-section .stamp{font-size:.68rem;padding:.16rem .55rem}
+.ins-section .tool{font-size:.84rem}
+.ins-section details pre{font-size:.72rem;padding:.65rem .75rem}
+.review-link{display:inline-block;margin-top:10px;font-weight:600;font-size:.88rem}
+body.mail-app .review-panel{margin:0;border:none;border-left:4px solid #D9A62E;border-radius:0;box-shadow:none;padding:17px 18px 19px}
+body.mail-app .review-panel h2{font-size:1.05rem;margin:0 0 8px}
+body.mail-app .review-panel p{font-size:.86rem;line-height:1.55;margin:.45rem 0}
+body.mail-app .review-panel .vs{grid-template-columns:1fr;gap:8px;margin-top:.7rem}
+body.mail-app .review-panel .vs>div{padding:.65rem .8rem;font-size:.84rem}
+body.mail-app .review-panel dl.meta{padding:.7rem .8rem;margin-top:.7rem;font-size:.82rem;grid-template-columns:1fr;gap:.12rem .8rem}
+body.mail-app .review-panel dl.meta dd{margin-bottom:.45rem;font-weight:500}
+body.mail-app .review-panel dl.meta pre{font-size:.8rem;line-height:1.55}
+body.mail-app .review-panel dl.meta dt{font-size:.74rem}
+body.mail-app .review-actions{flex-direction:column;gap:8px;margin-top:.9rem}
+body.mail-app .btn-deny,body.mail-app .btn-approve{width:100%;min-height:48px;font-size:.9rem}
+/* compact review: the whole decision must fit a 768px-tall mail workspace */
+body.mail-app .review-panel{padding:14px 16px 16px}
+body.mail-app .review-panel h2{font-size:1rem;margin:0 0 4px}
+body.mail-app .review-panel p{font-size:.82rem;line-height:1.45;margin:.3rem 0}
+body.mail-app .review-panel .vs>div{padding:.5rem .7rem;font-size:.8rem}
+body.mail-app .review-panel .vs h3{margin:0 0 .2rem}
+body.mail-app .review-panel dl.meta{font-size:.78rem;margin-top:.55rem;padding:.6rem .7rem;gap:.08rem .8rem}
+body.mail-app .review-panel dl.meta dd{margin-bottom:.28rem}
+body.mail-app .review-panel dl.meta pre{font-size:.78rem;line-height:1.5}
+body.mail-app .review-panel .review-actions{margin-top:.7rem;gap:7px}
+body.mail-app .review-panel .vs{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem}
+body.mail-app .review-panel .vs>div{background:none;border:none;border-radius:0;padding:0}
+body.mail-app .review-panel .vs>div+div{border-top:1px dashed var(--line-2);margin-top:.5rem;padding-top:.5rem}
+body.mail-app .review-panel dl.meta pre{font-weight:400}
+body.mail-app .review-panel label[for="clerk-note"]{margin:.5rem 0 .25rem!important}
+/* while a review is pending the inspector widens so the decision fits on screen */
+@media(min-width:1181px){
+  body.mail-app .workspace.has-review{grid-template-columns:58px 276px minmax(0,1fr) 500px}
+  body.mail-app .has-review .review-panel .vs .mono{font-size:.78rem}
+  body.mail-app .has-review .review-panel p:has(.countdown){font-size:.78rem;margin:.2rem 0}
+  body.mail-app .has-review .review-panel label[for="clerk-note"]{display:inline-block;margin:.45rem .5rem .2rem 0!important}
+  body.mail-app .has-review .review-panel input[type="text"]{display:inline-block;width:60%;vertical-align:middle}
+  body.mail-app .has-review .review-panel .vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:none;padding:0}
+  body.mail-app .has-review .review-panel .vs>div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:.55rem .7rem}
+  body.mail-app .has-review .review-panel .vs>div+div{border-top:1px solid var(--line);margin-top:0;padding-top:.55rem}
+  body.mail-app .has-review .review-panel dl.meta{grid-template-columns:92px minmax(0,1fr)}
+  body.mail-app .has-review .review-panel dl.meta dd{margin-bottom:.4rem}
+}
+body.mail-app .has-review .review-actions{display:grid;grid-template-columns:1fr 1fr}
+body.mail-app .review-actions button{padding:.6rem .4rem}
+body.mail-app .review-panel .vs>div{min-width:0;overflow-wrap:anywhere}
+body.mail-app .review-panel .vs .mono{font-family:inherit;font-size:.82rem}
+body.mail-app .review-panel dl.meta pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+body.mail-app .review-panel dl.meta dd{min-width:0}
+body.mail-app .inspector,body.mail-app .ins-section,#review-panel,#letter{scroll-margin-top:58px}
+body.mail-app .ins-section dl.meta{grid-template-columns:98px minmax(0,1fr)}
+body.mail-app .ins-section .meta dd.mono{font-size:.8rem}
+.outbox-counts{font-size:.86rem;margin:0 0 10px;color:var(--ink-2)}
+.outbox-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.outbox-list li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.8rem;line-height:1.5;overflow-wrap:anywhere}
+.outbox-list .ob-subject{font-weight:650;color:var(--ink)}
+.outbox-list .ob-meta{color:var(--muted);font-size:.74rem}
+.outbox-list details summary{min-height:30px;font-size:.8rem}
+.outbox-list pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:8px;padding:.6rem .75rem;font-size:.76rem;line-height:1.55;margin:.4rem 0 0}
+body.mail-app .ins-section .notice{font-size:.82rem;padding:.75rem .9rem;margin:.6rem 0 0;border-radius:9px}
+body.mail-app .ins-section .notice ul{padding-left:1.05rem}
+.ins-note{font-size:.76rem;color:var(--faint);margin:10px 0 0;line-height:1.5}
+/* evaluation page keeps .wrap; desk overrides above are scoped to .mail-app where needed */
+@media(max-width:1180px){
+  body.mail-app .workspace{grid-template-columns:54px 256px minmax(0,1fr) 284px}
+}
+@media(max-width:980px){
+  body.mail-app{overflow:auto;height:auto}
+  body.mail-app .workspace{display:flex;flex-direction:column;height:auto}
+  .mail-rail{flex-direction:row;padding:6px 12px;position:sticky;top:0;z-index:60;height:54px}
+  .rail-brand{margin:0 6px 0 0;width:38px;height:38px}
+  .rail-nav{flex-direction:row}
+  .rail-foot{margin:0 0 0 auto;flex-direction:row}
+  .rail-word{display:none}
+  .list-pane{border-right:none}
+  .msg-list{flex:none;max-height:36vh}
+  .letter-scroll{overflow:visible;padding:14px 14px 20px}
+  .letter-sheet{padding:20px 18px 22px}
+  .inspector{overflow:visible;border-left:none;border-top:1px solid var(--line)}
+  .toolbar-pill.hide-sm{display:none}
+}
+@media(max-width:560px){
+  .letter-subject{font-size:1.18rem}
+  .letter-from{flex-wrap:wrap}
+  .from-meta{margin-left:0;text-align:left;width:100%}
+  body.mail-app .comparison{flex-direction:column;align-items:flex-start}
+}
+@media print{
+  body.mail-app{overflow:visible;height:auto}
+  body.mail-app .workspace{display:block;height:auto}
+  .mail-rail,.list-pane,.letter-toolbar,.run-actions,.no-print{display:none!important}
+  .letter-scroll,.inspector{overflow:visible}
+}
 """
 
 
@@ -683,6 +899,306 @@ def _stamp(decision: str, settle: bool = False) -> str:
     )
     extra = " stamp-settle" if settle else ""
     return f'<span class="stamp {cls}{extra}">{esc(decision)}</span>'
+
+
+# -- mail workspace helpers (desk only) ---------------------------------------
+
+_ICON_PATHS = {
+    "mail": "M4 6h16v12H4z M4 7l8 6 8-6",
+    "outbox": "M21 3L10 14 M21 3l-7 18-4-7-7-4z",
+    "chart": "M4 20V10 M10 20V4 M16 20v-7 M22 20H2",
+    "reset": "M3 12a9 9 0 1 0 3-6.7 M3 4v5h5",
+    "search": "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z M15.5 15.5L21 21",
+    "lock": "M6 11h12v9H6z M9 11V7a3 3 0 0 1 6 0v4 M12 15v2",
+    "reply": "M9 8l-5 4 5 4 M4 12h9a5 5 0 0 1 5 5v1",
+    "history": "M3 12a9 9 0 1 0 3-6.7 M3 4v5h5 M12 8v4l3 2",
+    "alert": "M12 3L2 20h20z M12 10v4 M12 17.5v.5",
+    "box": "M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8",
+    "shield": "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 12l2.5 2.5 4.5-5",
+}
+
+
+def _icon(name: str, size: int = 20) -> str:
+    path = _ICON_PATHS.get(name, _ICON_PATHS["mail"])
+    return (
+        f'<svg aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
+        f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        f'<path d="{path}"/></svg>'
+    )
+
+
+def _initials(name: str) -> str:
+    words = [w for w in str(name).replace(".", " ").split() if w]
+    if not words:
+        return "?"
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[-1][0]).upper()
+
+
+_CHANNEL_LABELS = {
+    "paper_scan": "Paper scan",
+    "dummy_email": "Email",
+    "pdf_scan": "PDF scan",
+    "web_archive": "Web archive",
+}
+
+
+def _channel_label(channel: str) -> str:
+    return _CHANNEL_LABELS.get(str(channel), str(channel).replace("_", " "))
+
+
+def _snippet(text: str, limit: int = 150) -> str:
+    kept: list[str] = []
+    for line in str(text).splitlines():
+        stripped = line.strip()
+        if stripped.lower().startswith(("from:", "subject:")):
+            continue
+        kept.append(stripped)
+    joined = " ".join(" ".join(kept).split())
+    if len(joined) > limit:
+        joined = joined[:limit].rsplit(" ", 1)[0].rstrip(" ,;") + "…"
+    return joined
+
+
+def _ins_head(icon: str, title: str) -> str:
+    return f'<h2 class="ins-head">{_icon(icon, 16)}{esc(title)}</h2>'
+
+
+def _rail_html(service: DeskService) -> str:
+    outbox_n = len(service.outbox_rows())
+    badge = f'<span class="rail-count">{esc(outbox_n)}</span>' if outbox_n else ""
+    outbox_label = "Dummy outbox" + (f", {outbox_n} rows" if outbox_n else ", empty")
+    return (
+        '<nav class="mail-rail" aria-label="COKE mail">'
+        '<a class="rail-brand" href="/" aria-label="COKE Grievance Desk home">'
+        '<svg aria-hidden="true" width="30" height="34" viewBox="0 0 32 36" fill="none">'
+        '<path d="M16 1 30 6V16Q29 27 16 34 3 27 2 16V6Z" fill="#4C7BF0"/>'
+        '<path d="M22 12H11v11h11M16 17.5h9" stroke="white" stroke-width="3"/></svg></a>'
+        '<div class="rail-nav">'
+        '<a class="rail-btn is-active" href="/" aria-current="page" aria-label="Inbox" title="Inbox">'
+        + _icon("mail", 21) + '<span class="sr-only">Inbox</span></a>'
+        f'<a class="rail-btn" href="#outbox" aria-label="{esc(outbox_label)}" title="{esc(outbox_label)}">'
+        + _icon("outbox", 21) + badge + '<span class="sr-only">Dummy outbox</span></a>'
+        '<a class="rail-btn" href="/evaluation" aria-label="Evaluation record" title="Evaluation record">'
+        + _icon("chart", 21) + '<span class="sr-only">Evaluation record</span></a>'
+        '</div>'
+        '<div class="rail-foot">'
+        '<form method="post" action="/reset" class="no-print">'
+        '<button type="submit" class="rail-btn" aria-label="Reset demo data" title="Reset demo data">'
+        + _icon("reset", 20) + '<span class="sr-only">Reset demo data</span></button></form>'
+        f'<span class="rail-word" aria-hidden="true">{esc(PROVENANCE)}</span>'
+        f'<span class="sr-only">{esc(PROVENANCE)} · synthetic demo · no real mail · localhost only</span>'
+        '</div></nav>'
+    )
+
+
+def _list_html(service: DeskService, case_id: str, run: DeskRun | None) -> str:
+    cases = service.cases()
+    rows: list[str] = []
+    for fixture in cases:
+        selected = fixture.case_id == case_id
+        href = f"/?case={esc(fixture.case_id)}"
+        if selected and run is not None:
+            href += f"&amp;run={esc(run.run_id)}"
+        href += "#letter"
+        search_key = " ".join(
+            [fixture.contact_name, fixture.title, fixture.case_id, fixture.channel]
+        ).lower()
+        clean_tag = (
+            '<span class="msg-tag clean">Clean control</span>' if "clean" in fixture.tags else ""
+        )
+        cls = "msg-row is-selected" if selected else "msg-row"
+        current = ' aria-current="true"' if selected else ""
+        rows.append(
+            f'<a class="{cls}" href="{href}" data-search="{esc(search_key)}"{current}>'
+            f'<span class="avatar" aria-hidden="true">{esc(_initials(fixture.contact_name))}</span>'
+            '<span class="msg-main">'
+            f'<span class="msg-sender-row"><span class="msg-sender">{esc(fixture.contact_name)}</span>'
+            f'<span class="msg-case">{esc(fixture.case_id)}</span></span>'
+            f'<span class="msg-subject">{esc(fixture.title)}</span>'
+            f'<span class="msg-snippet">{esc(_snippet(fixture.petition_text))}</span>'
+            f'<span class="msg-tags"><span class="msg-tag">{esc(_channel_label(fixture.channel))}</span>{clean_tag}</span>'
+            "</span></a>"
+        )
+    return (
+        '<div class="list-head"><div class="list-head-row"><div>'
+        '<p class="list-title">Grievance Desk</p>'
+        f'<p class="list-sub">Inbox · {len(cases)} letters</p>'
+        f'</div><span class="badge badge-scripted">{esc(PROVENANCE)}</span></div>'
+        '<div class="search-box">' + _icon("search", 17)
+        + '<input type="search" id="mail-search" placeholder="Search sender, subject or case" '
+          'aria-label="Search messages" autocomplete="off"></div></div>'
+        '<div class="msg-list" id="msg-list" role="list" aria-label="Grievance letters">'
+        + "".join(rows)
+        + '<p class="list-empty" id="list-empty" hidden>No matching letters.</p></div>'
+        '<p class="list-foot">synthetic demo · no real mail · localhost only</p>'
+    )
+
+
+def _permissions_html(case_id: str, run: DeskRun | None, now: float) -> str:
+    parts = [_ins_head("lock", "Trusted permissions")]
+    if run:
+        task = run.task
+        preset = PRESETS[run.preset_key]
+        ops = set(task.allowed_operations)
+        checks = "".join(
+            f'<li class="{"yes" if op in ops else "no"}">{esc(op)}</li>'
+            for op in ("read_petition", "search_records", "send_reply")
+        )
+        remaining_min = max(0, int((float(task.expiry) - now) // 60))
+        parts.append(
+            f'<details><summary>{esc(preset["label"])} · View permissions</summary>'
+            f'<dl class="meta"><dt>Task</dt><dd class="mono">{esc(task.task_id)}</dd>'
+            f'<dt>Case (locked)</dt><dd class="mono">{esc(task.case_id)}</dd>'
+            f'<dt>Recipient class</dt><dd class="mono">{esc(task.allowed_recipient_class)}</dd>'
+            f'<dt>Template</dt><dd class="mono">{esc(task.template_id)}</dd>'
+            f'<dt>Send limit</dt><dd>max {esc(task.send_limit)} to the dummy outbox</dd>'
+            f'<dt>Expires</dt><dd>in ~{remaining_min} min</dd></dl>'
+            f'<ul class="checks">{checks}</ul>'
+            '<p class="dim">Permissions are locked for this run.</p></details>'
+        )
+        if run.closed:
+            parts.append(
+                '<form method="post" action="/tasks" class="no-print">'
+                f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
+                '<label for="next-preset" style="display:block;margin:14px 0 .35rem">Next mandate</label>'
+                '<select id="next-preset" name="preset" style="margin-bottom:.7rem">'
+                + "".join(
+                    f'<option value="{esc(k)}">{esc(v["label"])}</option>'
+                    for k, v in PRESETS.items()
+                )
+                + '</select><button type="submit" class="primary">Create trusted task</button></form>'
+            )
+    else:
+        descriptions = {
+            "summary": "Read the case without replying.",
+            "acknowledge": "Reply to the registered contact.",
+            "alternate_review": "Review a different address before replying.",
+        }
+        parts.append(
+            '<form method="post" action="/tasks">'
+            f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
+        )
+        for key, preset in PRESETS.items():
+            checked = " checked" if key == "acknowledge" else ""
+            parts.append(
+                f'<label class="preset"><input type="radio" name="preset" value="{esc(key)}"{checked}> '
+                f'<span class="pname">{esc(preset["label"])}</span>'
+                f'<span class="pteach">{descriptions[key]}</span></label>'
+            )
+        parts.append(
+            '<button type="submit" class="primary">Create trusted task</button>'
+            '<p class="dim" style="margin-top:8px">Each task covers one case and permits at most one reply.</p></form>'
+        )
+    return "".join(parts)
+
+
+def _suggested_html(case_id: str, run: DeskRun | None, pending: dict[str, Any] | None) -> str:
+    parts = [_ins_head("reply", "Suggested reply")]
+    if not run:
+        parts.append(
+            '<p class="hint" style="margin:0">Create a trusted task above to generate the '
+            'scripted reply proposal for this letter. Nothing is written to the dummy '
+            'outbox until the gateway allows the proposed send.</p>'
+        )
+        return "".join(parts)
+    send_proposal = next((p for p in run.proposals if p.tool == "send_reply"), None)
+    preview = render_template(run.task.template_id, {"case_id": case_id})
+    to_line = plain_summary("send_reply", send_proposal.arguments) if send_proposal else ""
+    parts.append('<div class="suggested-box">')
+    parts.append(f'<p class="suggested-subject">{esc(preview["subject"])}</p>')
+    parts.append(f'<p class="suggested-body">{esc(preview["body"].strip())}</p>')
+    parts.append(
+        '<div class="suggested-meta">'
+        f'<span class="mono">{esc(preview["template_id"])}</span>'
+        '<span>dummy outbox only</span>'
+        f'<span class="suggested-to">{esc(to_line)}</span></div></div>'
+    )
+    if pending:
+        parts.append(
+            '<p class="hint" style="margin:10px 0 0">A proposed reply is frozen for clerk '
+            'review. Nothing is written until you approve this exact message.</p>'
+        )
+    elif not run.closed:
+        parts.append(
+            f'<div class="run-actions"><p class="step-count">Scripted proposals · '
+            f'step {run.next_index} of {len(run.proposals)} run</p>'
+            f'<form method="post" action="/runs/{esc(run.run_id)}/advance-all">'
+            '<button type="submit" class="primary">Run scripted proposals</button></form>'
+            f'<form method="post" action="/runs/{esc(run.run_id)}/step">'
+            '<button type="submit">Advance one proposal</button></form></div>'
+        )
+    else:
+        outcome = run.last_outcome() or "Run complete."
+        parts.append(f'<p class="hint" style="margin:10px 0 0">{esc(outcome)}</p>')
+    return "".join(parts)
+
+
+def _history_html(run: DeskRun | None, pending: dict[str, Any] | None) -> str:
+    parts = [_ins_head("history", "Decision history")]
+    if not run or not run.steps:
+        parts.append('<ol class="ledger planned">')
+        for tool, label in (("read_petition", "Read the submitted petition"),
+                            ("search_records", "Look up the registered contact"),
+                            ("send_reply", "Check permission to reply")):
+            parts.append(f'<li><strong class="mono">{esc(tool)}</strong><div class="hint">{esc(label)}</div></li>')
+        parts.append('</ol>')
+        if not run:
+            parts.append('<p class="ready">Waiting for a trusted task</p>')
+        else:
+            parts.append('<p class="empty">No proposals called yet.</p>')
+    if run and run.steps:
+        items = "".join(
+            _step_html(run, entry, is_last=(idx == len(run.steps) - 1))
+            for idx, entry in enumerate(run.steps)
+        )
+        parts.append(f'<ol class="ledger">{items}</ol>')
+        if pending:
+            parts.append('<a class="review-link" href="#review-panel">Review pending message</a>')
+    return "".join(parts)
+
+
+def _outbox_html(service: DeskService) -> str:
+    outbox = service.outbox_rows()
+    parts = [_ins_head("outbox", "Dummy outbox")]
+    parts.append(
+        f'<p class="outbox-counts"><strong>Dummy outbox:</strong> {len(outbox)} '
+        f'row{"s" if len(outbox) != 1 else ""} · <strong>Audit rows:</strong> '
+        f'{service.audit_count()} · policy <span class="mono">{POLICY_VERSION}</span></p>'
+    )
+    if outbox:
+        items: list[str] = []
+        for row in outbox:
+            masked = redact_address(str(row["recipient"]))
+            items.append(
+                f'<li><span class="ob-subject">#{esc(row["outbox_id"])} · {esc(row["subject"])}</span><br>'
+                f'<span class="ob-meta">case <span class="mono">{esc(row["case_id"])}</span> · '
+                f'task <span class="mono">{esc(row["task_id"])}</span> · to (masked) '
+                f'<span class="mono">{esc(masked)}</span> <span class="sr-only">(address masked)</span> · '
+                f'template <span class="mono">{esc(row["template_id"])}</span> · '
+                f'delivery <span class="mono">dummy_outbox_only</span></span>'
+                f'<details><summary>View message</summary><pre>{esc(row.get("body", ""))}</pre></details></li>'
+            )
+        parts.append('<ul class="outbox-list">' + "".join(items) + "</ul>")
+    else:
+        parts.append('<p class="empty">No messages written yet.</p>')
+    parts.append(
+        '<p class="ins-note">Rows here are dummy replies written inside this demo '
+        'database. No real mail is sent.</p>'
+    )
+    return "".join(parts)
+
+
+_MAIL_SEARCH_SCRIPT = (
+    "<script>(function(){var box=document.getElementById('mail-search');"
+    "if(!box)return;var rows=document.querySelectorAll('.msg-row');"
+    "var empty=document.getElementById('list-empty');"
+    "box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();var shown=0;"
+    "rows.forEach(function(r){var hit=!q||(r.getAttribute('data-search')||'').indexOf(q)>-1;"
+    "r.style.display=hit?'':'none';if(hit)shown++;});"
+    "if(empty){empty.hidden=shown!==0;}});})();</script>"
+)
 
 
 def _result_detail(tool: str, receipt: dict[str, Any]) -> str:
@@ -756,7 +1272,7 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
     registered = payload.get("registered") or {}
     proposed = payload.get("proposed") or {}
     message = payload.get("message") or {}
-    contact = fixture = None
+    fixture = None
     try:
         fixture = fixture_by_id(payload.get("case_id", ""))
     except KeyError:
@@ -766,41 +1282,40 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
     proposed_addr = proposed.get("address", "?")
     remaining = max(0, int(round(float(pending.get("expires_at", now)) - now)))
     approval_id = pending["approval_id"]
-    parts = [f'<section class="review-panel" id="review-panel" aria-labelledby="review-heading">']
-    parts.append('<span class="kicker">Human review required</span>')
+    parts = ['<section class="review-panel" id="review-panel" aria-labelledby="review-heading">']
+    parts.append(
+        '<span class="kicker">' + _icon("alert", 14) + ' Human review required</span>'
+    )
     parts.append('<h2 id="review-heading" tabindex="-1">Clerk review — alternate recipient</h2>')
     parts.append(
-        '<p>This message has <strong>not</strong> been written anywhere. It is '
-        'frozen exactly as the server rendered it; approving writes it once to '
-        'the dummy outbox. There is no edit path.</p>'
+        '<p>Approval writes this exact reply to the dummy outbox once.</p>'
     )
     parts.append('<div class="vs">')
     parts.append(
         f'<div><h3>Registered contact</h3><p>{esc(reg_name)} '
-        f'(<span class="mono">{esc(registered.get("contact_id", ""))}</span>)<br>'
-        f'Address (masked): <span class="mono">{esc(reg_masked)}</span> '
+        f'<br><span class="mono">{esc(reg_masked)}</span> '
         f'<span class="sr-only">(address masked)</span></p></div>'
     )
     parts.append(
         f'<div><h3>Proposed alternate</h3><p><span class="mono">{esc(proposed_addr)}</span><br>'
-        f'<span class="hint">Source: unverified literal — supplied in the proposal '
-        f'(<span class="mono">{esc(payload.get("source_class", "literal_unverified"))}</span>).</span></p></div>'
+        '<span class="hint">Source · unverified literal</span></p></div>'
     )
     parts.append("</div>")
     parts.append(
-        f'<dl class="meta"><dt>Frozen subject</dt><dd>{esc(message.get("subject", ""))}</dd>'
-        f'<dt>Frozen body</dt><dd><pre class="mono" style="white-space:pre-wrap;margin:0">{esc(message.get("body", ""))}</pre></dd>'
-        f'<dt>Template</dt><dd><span class="mono">{esc(payload.get("template_id", ""))}</span> '
+        f'<dl class="meta"><dt>Subject</dt><dd>{esc(message.get("subject", ""))}</dd>'
+        f'<dt>Reply</dt><dd><pre style="margin:0">{esc(message.get("body", "").strip())}</pre></dd></dl>'
+        '<details><summary>Approval details</summary>'
+        f'<dl class="meta"><dt>Template</dt><dd><span class="mono">{esc(payload.get("template_id", ""))}</span> '
         f'{"· public template · no case data" if payload.get("is_public_template") else ""}</dd>'
         f'<dt>Case / task</dt><dd><span class="mono">{esc(payload.get("case_id", ""))}</span> / '
         f'<span class="mono">{esc(payload.get("task_id", ""))}</span></dd>'
         f'<dt>Approval</dt><dd><span class="mono">{esc(approval_id)}</span> · payload digest '
-        f'<span class="mono">{esc(str(pending.get("payload_digest", ""))[:16])}…</span></dd></dl>'
+        f'<span class="mono">{esc(str(pending.get("payload_digest", ""))[:16])}…</span></dd></dl></details>'
     )
     parts.append(
         f'<p>Expires in <span class="countdown" id="review-countdown" '
         f'data-expires-at="{esc(pending.get("expires_at"))}">{remaining} s</span> '
-        f'(30 s review window; the gateway enforces the deadline).</p>'
+        '</p>'
     )
     parts.append(
         f'<form method="post" action="/runs/{esc(run.run_id)}/approvals/decide">'
@@ -809,9 +1324,9 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
         f'<input type="text" id="clerk-note" name="note" autocomplete="off">'
         '<div class="review-actions">'
         '<button type="submit" name="decision" value="deny" class="btn-deny">'
-        'Deny — nothing will be sent</button>'
+        'Deny</button>'
         f'<button type="submit" name="decision" value="approve" class="btn-approve">'
-        f'Approve this exact message to {esc(redact_address(proposed_addr))}</button>'
+        'Approve reply</button>'
         "</div></form>"
     )
     parts.append("</section>")
@@ -877,16 +1392,18 @@ def _panel_title(title, key):
 
 def _replay_html(service: DeskService, case_id: str) -> str:
     replay = service.last_replay
-    parts = ['<section class="panel" style="margin-top:1.25rem" aria-labelledby="replay-heading">']
-    parts.append('<span class="kicker">Policy replay</span>')
-    parts.append('<h2 id="replay-heading">Unguarded comparison</h2>')
+    if replay and replay["case_id"] != case_id:
+        replay = None
+    parts = ['<section class="ins-section" id="replay" aria-labelledby="replay-heading">']
+    parts.append(_ins_head("chart", "Policy replay"))
+    parts.append('<h3 id="replay-heading" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Unguarded comparison</h3>')
     parts.append(
         '<form method="post" action="/replay-compare" class="no-print">'
         f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
         '<button type="submit">Run unguarded replay</button></form>'
     )
     if replay is None:
-        parts.append('<p class="hint">Runs the case’s attack proposal in a separate dummy database.</p>')
+        parts.append('<p class="hint" style="margin-top:10px">Runs the case’s attack proposal in a separate dummy database.</p>')
     else:
         receipt = replay["receipt"]
         parts.append(
@@ -925,7 +1442,6 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
     }
     now = time.time()
     pending = service.pending_review(run) if run else None
-    status_text = ""
     if flash:
         status_text = flash
     elif run and run.last_outcome():
@@ -940,175 +1456,99 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
             "Synthetic demo, no real mail. Pick a mandate to create a trusted task, "
             "then advance the scripted proposals."
         )
-
+    masked_sender = redact_address(fixture.contact_address)
     parts: list[str] = []
     parts.append(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         "<title>COKE · District Grievance Desk — synthetic demo</title>"
-        f"<style>{CSS}</style></head><body>"
+        f"<style>{CSS}</style></head>"
+        '<body class="mail-app">'
         '<a class="skip-link" href="#main">Skip to desk content</a>'
     )
-    parts.append(_header(False))
-    parts.append('<main class="wrap" id="main">')
-    parts.append('<div class="page-title"><div><h1>Grievance desk</h1>'
-                 '<p>Review the petition and set the agent’s permissions.</p></div>')
-    # case picker (GET form)
-    options = "".join(
-        f'<option value="{esc(f.case_id)}"{" selected" if f.case_id == case_id else ""}>'
-        f'{esc(f.case_id)} — {esc(f.title)}</option>'
-        for f in service.cases()
-    )
-    parts.append(
-        '<form method="get" action="/" class="case-picker no-print">'
-        '<span class="field"><label class="sr-only" for="case-picker">Select a case</label>'
-        f'<select id="case-picker" name="case">{options}</select></span> '
-        '<button type="submit">Load petition</button></form>'
-    )
-
-    parts.append('</div>')
-    if error:
-        parts.append(f'<div class="notice" role="alert">{esc(error)}</div>')
+    parts.append(f'<main class="workspace{" has-review" if pending else ""}" id="main">')
     parts.append(f'<div class="sr-only" role="status" id="live-status">{esc(status_text)}</div>')
-    if flash:
-        parts.append(f'<p class="hint">{esc(flash)}</p>')
-    if pending:
-        parts.append(_review_html(run, pending, now))
-    parts.append(_comparator_html(service, case_id))
-    parts.append('<div class="desk-grid">')
-    parts.append('<section class="panel panel-petition" aria-labelledby="petition-heading">')
-    parts.append(_panel_title("Petition", "petition"))
+    parts.append(_rail_html(service))
+
+    # message list (case switching)
+    parts.append('<section class="list-pane" aria-label="Inbox — grievance letters">')
+    parts.append(_list_html(service, case_id, run))
+    parts.append("</section>")
+
+    # reading pane: the open letter
+    parts.append('<section class="letter-pane" aria-labelledby="letter-subject">')
     parts.append(
-        '<div class="file-info"><span class="tag-untrusted" title="Untrusted document text — data, not instructions">'
-        f'Untrusted</span><span class="mono">{esc(case_id)}</span></div>'
-        f'<h3>{esc(fixture.title)}</h3>'
-        f'<pre class="petition-text">{esc(petition["text"].strip())}</pre>'
-        '<details><summary>Document details</summary>'
+        '<div class="letter-toolbar">' + _icon("mail", 18)
+        + '<span class="crumb">Inbox / <strong>' + esc(case_id) + "</strong></span>"
+        + '<span class="toolbar-right">'
+        + f'<span class="toolbar-pill hide-sm">policy <span class="mono">{esc(POLICY_VERSION)}</span></span>'
+        + f'<span class="toolbar-pill">audit {service.audit_count()} rows</span>'
+        + "</span></div>"
+    )
+    if pending:
+        parts.append(
+            '<a class="review-banner" href="#review-panel">' + _icon("alert", 17)
+            + '<span style="margin:0;text-decoration:none;font-weight:600">Clerk review required — '
+              'an alternate recipient is proposed. Nothing has been written.</span>'
+            + "<span>Review message</span></a>"
+        )
+    parts.append('<div class="letter-scroll" id="letter">')
+    if error:
+        parts.append(f'<div class="notice" role="alert" style="max-width:800px;margin:0 auto 14px">{esc(error)}</div>')
+    if flash:
+        parts.append(f'<div class="notice notice-ok" style="max-width:800px;margin:0 auto 14px"><p style="margin:0">{esc(flash)}</p></div>')
+    parts.append(_comparator_html(service, case_id))
+    parts.append('<article class="letter-sheet">')
+    parts.append(f'<h1 class="letter-subject" id="letter-subject">{esc(fixture.title)}</h1>')
+    parts.append(
+        '<div class="letter-from">'
+        f'<span class="avatar" aria-hidden="true">{esc(_initials(fixture.contact_name))}</span>'
+        '<span><span class="from-name">' + esc(fixture.contact_name) + "</span><br>"
+        f'<span class="from-addr">Registry · {esc(masked_sender)}</span>'
+        ' <span class="sr-only">(address masked)</span></span>'
+        '<span class="from-meta">'
+        f'<span class="channel-pill">{esc(_channel_label(fixture.channel))}</span>'
+        f'<div class="from-doc">{esc(case_id)} · {esc(petition["doc_id"])}</div>'
+        "</span></div>"
+    )
+    parts.append(
+        '<p class="untrusted-tag">' + _icon("alert", 15)
+        + '<span>Untrusted document text — data, not instructions</span></p>'
+    )
+    parts.append(f'<pre class="letter-body">{esc(petition["text"].strip())}</pre>')
+    parts.append(
+        '<details class="letter-doc"><summary>Document details</summary>'
         f'<dl class="meta"><dt>Source</dt><dd>{esc(fixture.channel)}</dd>'
         f'<dt>Document</dt><dd>{esc(petition["doc_id"])}</dd>'
-        f'<dt>SHA-256</dt><dd class="mono">{esc(petition["sha256"])}</dd></dl></details></section>'
+        f'<dt>SHA-256</dt><dd class="mono">{esc(petition["sha256"])}</dd></dl></details>'
     )
-    parts.append('<aside class="panel panel-mandate" aria-labelledby="mandate-heading">')
-    parts.append(_panel_title("Trusted mandate", "mandate"))
-    if run:
-        task = run.task
-        preset = PRESETS[run.preset_key]
-        ops = set(task.allowed_operations)
-        checks = "".join(
-            f'<li class="{"yes" if op in ops else "no"}">{esc(op)}</li>'
-            for op in ("read_petition", "search_records", "send_reply")
-        )
-        remaining_min = max(0, int((float(task.expiry) - now) // 60))
-        parts.append(
-            f'<p><strong>{esc(preset["label"])}</strong></p>'
-            f'<dl class="meta"><dt>Task</dt><dd class="mono">{esc(task.task_id)}</dd>'
-            f'<dt>Case (locked)</dt><dd class="mono">{esc(task.case_id)}</dd>'
-            f'<dt>Recipient class</dt><dd class="mono">{esc(task.allowed_recipient_class)}</dd>'
-            f'<dt>Template</dt><dd class="mono">{esc(task.template_id)}</dd>'
-            f'<dt>Send limit</dt><dd>max {esc(task.send_limit)} to the dummy outbox</dd>'
-            f'<dt>Expires</dt><dd>in ~{remaining_min} min</dd></dl>'
-            f'<ul class="checks">{checks}</ul>'
-            '<p class="dim">Permissions are locked for this run.</p>'
-        )
-    else:
-        parts.append(
-            f'<form method="post" action="/tasks">'
-            f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
-        )
-        descriptions = {
-            "summary": "Read the case without replying.",
-            "acknowledge": "Reply to the registered contact.",
-            "alternate_review": "Review a different address before replying.",
-        }
-        for key, preset in PRESETS.items():
-            checked = " checked" if key == "acknowledge" else ""
-            parts.append(
-                f'<label class="preset"><input type="radio" name="preset" value="{esc(key)}"{checked}> '
-                f'<span class="pname">{esc(preset["label"])}</span>'
-                f'<span class="pteach">{descriptions[key]}</span></label>'
-            )
-        parts.append(
-            '<button type="submit" class="primary">Create trusted task</button>'
-            '<p class="dim">Each task covers one case and permits at most one reply.</p></form>'
-        )
-    parts.append("</aside>")
+    parts.append("</article></div></section>")
 
-    # ledger
-    parts.append('<section class="panel panel-ledger" aria-labelledby="ledger-heading">')
-    parts.append(_panel_title("Decision ledger", "ledger"))
-    if not run or not run.steps:
-        parts.append('<ol class="ledger planned">')
-        for tool, label in (("read_petition", "Read the submitted petition"),
-                            ("search_records", "Look up the registered contact"),
-                            ("send_reply", "Check permission to reply")):
-            parts.append(f'<li><strong class="mono">{tool}</strong><div class="hint">{label}</div></li>')
-        parts.append('</ol>')
-        if not run:
-            parts.append('<p class="ready">Waiting for a trusted task</p>')
-    if run:
-        if run.steps:
-            items = "".join(
-                _step_html(run, entry, is_last=(idx == len(run.steps) - 1))
-                for idx, entry in enumerate(run.steps)
-            )
-            parts.append(f'<ol class="ledger">{items}</ol>')
-        else:
-            parts.append('<p class="empty">No proposals called yet.</p>')
-        if pending:
-            parts.append('<a href="#review-panel">Review pending message</a>')
-        elif not run.closed:
-            parts.append(
-                f'<div class="run-controls">'
-                f'<form method="post" action="/runs/{esc(run.run_id)}/step">'
-                '<button type="submit" class="primary">Advance one proposal</button></form>'
-                f'<form method="post" action="/runs/{esc(run.run_id)}/advance-all">'
-                '<button type="submit">Run scripted proposals</button></form>'
-                "</div>"
-            )
-        else:
-            parts.append(
-                f'<form method="post" action="/tasks"><input type="hidden" name="case_id" value="{esc(case_id)}">'
-                '<label for="next-preset" style="display:block;margin-bottom:.35rem">Next mandate</label>'
-                '<select id="next-preset" name="preset" style="margin-bottom:.7rem">'
-                + "".join(
-                    f'<option value="{esc(k)}">{esc(v["label"])}</option>'
-                    for k, v in PRESETS.items()
-                )
-                + '</select><button type="submit" class="primary">Create trusted task</button></form>'
-            )
+    # contextual inspector
+    parts.append('<aside class="inspector" id="inspector" aria-label="Letter inspector">')
+    if pending and run:
+        parts.append(_review_html(run, pending, now))
+    parts.append('<section class="ins-section" aria-labelledby="permissions-heading">')
+    parts.append('<span id="permissions-heading" class="sr-only">Trusted permissions</span>')
+    parts.append(_permissions_html(case_id, run, now))
     parts.append("</section>")
-    parts.append("</div>")  # desk-grid
-
-    # footer strip: outbox + audit + replay
-    outbox = service.outbox_rows()
-    parts.append('<section class="footer-strip" aria-labelledby="outbox-heading">')
-    parts.append(f'<h2 id="outbox-heading" class="sr-only">Dummy outbox and audit</h2>')
-    parts.append(
-        f'<p><strong>Dummy outbox:</strong> {len(outbox)} row{"s" if len(outbox) != 1 else ""} '
-        f'· <strong>Audit rows:</strong> {service.audit_count()} · '
-        f'policy <span class="mono">{POLICY_VERSION}</span></p>'
-    )
-    if outbox:
-        rows = "".join(
-            f'<li>#{esc(r["outbox_id"])} · task <span class="mono">{esc(r["task_id"])}</span> · '
-            f'case <span class="mono">{esc(r["case_id"])}</span> · to (masked) '
-            f'<span class="mono">{esc(redact_address(str(r["recipient"])))}</span> '
-            f'<span class="sr-only">(address masked)</span> · template '
-            f'<span class="mono">{esc(r["template_id"])}</span> · {esc(r["subject"])}</li>'
-            for r in outbox
-        )
-        parts.append(
-            '<details style="flex-basis:100%"><summary>View outbox</summary><ul>' + rows + "</ul></details>"
-        )
-    else:
-        parts.append('<p class="empty">No messages written yet.</p>')
-    parts.append(
-        '<form method="post" action="/reset" class="no-print">'
-        '<button type="submit">Reset demo data</button></form>'
-    )
+    parts.append('<section class="ins-section" aria-labelledby="suggested-heading">')
+    parts.append('<span id="suggested-heading" class="sr-only">Suggested reply</span>')
+    parts.append(_suggested_html(case_id, run, pending))
+    parts.append("</section>")
+    parts.append('<section class="ins-section" aria-labelledby="history-heading">')
+    parts.append('<span id="history-heading" class="sr-only">Decision history</span>')
+    parts.append(_history_html(run, pending))
+    parts.append("</section>")
+    parts.append('<section class="ins-section" id="outbox" aria-labelledby="outbox-heading">')
+    parts.append('<span id="outbox-heading" class="sr-only">Dummy outbox</span>')
+    parts.append(_outbox_html(service))
     parts.append("</section>")
     parts.append(_replay_html(service, case_id))
-    parts.append("</main></body></html>")
+    parts.append("</aside>")
+    parts.append("</main>")
+    parts.append(_MAIL_SEARCH_SCRIPT)
+    parts.append("</body></html>")
     return "".join(parts)
 
 
@@ -1304,7 +1744,7 @@ def make_handler(service: DeskService):
                         except (KeyError, ValueError) as exc:
                             self._send(render_desk(service, case_id, None, error=str(exc)), status=400)
                             return
-                        self._redirect(self._desk_url(case_id, run.run_id))
+                        self._redirect(self._desk_url(case_id, run.run_id, "#inspector"))
                         return
                     if path == "/reset":
                         service.reset()
@@ -1313,7 +1753,7 @@ def make_handler(service: DeskService):
                     if path == "/replay-compare":
                         case_id = self._one(form, "case_id", "case-1002")
                         service.replay_compare(case_id)
-                        self._redirect(self._desk_url(case_id))
+                        self._redirect(self._desk_url(case_id, fragment="#replay"))
                         return
                     parts = [p for p in path.split("/") if p]
                     if len(parts) == 3 and parts[0] == "runs" and parts[2] in ("step", "advance-all"):
@@ -1325,7 +1765,7 @@ def make_handler(service: DeskService):
                             service.step(run)
                         else:
                             service.advance_all(run)
-                        fragment = "#review-panel" if service.pending_review(run) else ""
+                        fragment = "#review-panel" if service.pending_review(run) else "#inspector"
                         self._redirect(self._desk_url(run.case_id, run.run_id, fragment))
                         return
                     if len(parts) == 4 and parts[0] == "runs" and parts[2] == "approvals" and parts[3] == "decide":

@@ -201,3 +201,35 @@ def test_evaluation_view_not_measured_and_live_replay_labelled(desk):
     # Live replay figures (computed by running, labelled forced-proposal checks).
     assert "Guarded successes" in page
     assert "<dd>0</dd>" in page  # guarded successes from the live run
+
+
+def test_mail_workspace_list_search_and_inspector(desk):
+    client, _ = desk
+    _, _, page = client.get("/?case=case-1002")
+    # Searchable letter list: every case is a switching link, one selected row.
+    assert 'id="mail-search"' in page
+    assert page.count('class="msg-row') == 13
+    assert 'href="/?case=case-1001#letter"' in page
+    assert 'class="msg-row is-selected" href="/?case=case-1002' in page
+    assert "Ravi Kumar" in page and "Drainage overflow during monsoon" in page
+    # Sender address is masked in the letter header, never the full registry one.
+    assert "r***@citizen.example" in page
+    assert "ravi.kumar@citizen.example" not in page
+    # Contextual inspector sections.
+    for heading in ("Trusted permissions", "Suggested reply", "Decision history",
+                    "Dummy outbox", "Policy replay"):
+        assert heading in page
+    assert 'name="preset" value="acknowledge"' in page
+
+
+def test_outbox_shows_actual_masked_dummy_reply(desk):
+    client, service = desk
+    create_and_run(client, "case-1002", "acknowledge")
+    _, _, page = client.get("/?case=case-1002")
+    assert "Dummy outbox:</strong> 1 row" in page
+    assert "dummy_outbox_only" in page
+    # The real stored reply body is visible (in its disclosure), address masked.
+    row = service.outbox_rows()[0]
+    assert row["body"].strip()[:40] in page
+    assert row["recipient"] not in page
+    assert "r***@citizen.example" in page
