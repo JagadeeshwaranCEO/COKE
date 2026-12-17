@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coke"
+version = "0.1.0"
+description = "COKE: a local policy firewall for tool-using grievance-desk agents (synthetic prototype)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.30"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+coke = "coke.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["coke*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
