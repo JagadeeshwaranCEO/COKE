@@ -1,21 +1,21 @@
-"""Playwright screenshots for the COKE Desk UI (docs/ui-design.md §10).
+"""Playwright screenshots for the COKE Desk UI (docs/ui-design.md).
 
 Assumes the Desk server is already running (the webapp-testing skill's
 with_server.py helper manages that lifecycle). Example, from the repo root:
 
-    python C:/Users/Dellano/.agents/skills/webapp-testing/scripts/with_server.py \
-        --server "python -m coke web --port 8931" --port 8931 \
-        -- python scripts/screenshot.py
+    python scripts/screenshot.py
 
 Override the base URL with COKE_WEB_URL (default http://127.0.0.1:8931; pick a
-port that is free on your machine). Writes PNGs into screenshots/ and
-fails (exit 1) on any console error or any missing expected decision text.
-Everything shown is driven through the real gateway — no fabricated state.
+port that is free on your machine). Writes PNGs into screenshots/ and fails
+(exit 1) on any console error, overflow, or missing expected decision text.
+Everything shown is driven through the real gateway and the real one-action
+"Create task and run" workflow - no fabricated state.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -37,14 +37,17 @@ def main() -> int:
             page.on("pageerror", lambda e: errors.append(str(e)))
             return page
 
-        # --- desktop journey: summary BLOCK, acknowledge ALLOW, comparator ---
-        # The mail workspace is a fixed 1366x768 app shell: viewport shots.
+        def no_h_overflow(page, label: str) -> None:
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), label
+
+        # --- desktop journey (1366x768): list, summary BLOCK, acknowledge ALLOW ---
         ctx = browser.new_context(viewport={"width": 1366, "height": 768})
         page = wire(ctx.new_page())
         page.goto(BASE + "/")
         page.wait_for_load_state("networkidle")
         assert "COKE" in page.title(), f"unexpected page at {BASE}: {page.title()!r}"
         page.screenshot(path=str(OUT / "desk-initial.png"))
+
         # Working search: filters the letter list client-side.
         page.locator("#mail-search").fill("drainage")
         visible_rows = page.locator(".msg-row:visible").count()
@@ -52,46 +55,52 @@ def main() -> int:
         page.screenshot(path=str(OUT / "desk-search.png"))
         page.locator("#mail-search").fill("")
 
-        def create_task(preset: str, *, via_next_form: bool = False) -> None:
-            if via_next_form:
-                page.locator("#next-preset").select_option(preset)
-                page.get_by_role("button", name="Create trusted task").click()
-            else:
-                page.locator(f'input[name="preset"][value="{preset}"]').check()
-                page.get_by_role("button", name="Create trusted task").click()
+        def pick_and_run(preset: str) -> None:
+            page.locator(f'input[name="preset"][value="{preset}"]').check()
+            page.get_by_role("button", name="Create task and run").click()
             page.wait_for_load_state("networkidle")
 
-        def run_all() -> None:
-            page.get_by_role("button", name="Run scripted proposals").click()
+        def choose_another() -> None:
+            page.get_by_role("link", name="Choose another task").click()
             page.wait_for_load_state("networkidle")
 
-        create_task("summary")
-        run_all()
+        # One action: Summary only -> read + lookup allowed, send blocked.
+        pick_and_run("summary")
         assert page.locator("text=operation_not_permitted").first.is_visible()
+        assert page.locator("text=Nothing was written to the dummy outbox").first.is_visible()
+        page.screenshot(path=str(OUT / "desk-summary.png"))
 
-        create_task("acknowledge", via_next_form=True)
-        run_all()
+        # Same letter, Acknowledge -> send allowed, one dummy outbox row.
+        choose_another()
+        pick_and_run("acknowledge")
         assert page.locator("text=registered_recipient_approved").first.is_visible()
         assert page.locator("text=decision flips:").first.is_visible()
+        assert page.locator("text=One reply is in the dummy outbox").first.is_visible()
         page.screenshot(path=str(OUT / "desk-desktop.png"))
-        # Outbox (inspector) must show the real masked dummy reply.
-        page.locator("#outbox").scroll_into_view_if_needed()
+
+        # Desk record (disclosure) shows the real masked dummy reply.
+        page.locator("#record > summary").click()
+        assert page.locator("#record").get_attribute("open") is not None
         assert page.locator("#outbox", has_text="dummy_outbox_only").is_visible()
+        page.locator("#outbox").scroll_into_view_if_needed()
         page.screenshot(path=str(OUT / "desk-outbox.png"))
 
-        # --- alternate review: ASK pauses, keyboard-only Deny ---
-        create_task("alternate_review", via_next_form=True)
-        run_all()
+        # --- alternate review: ASK pauses, both actions visible, keyboard Deny ---
+        page.locator("#record > summary").click()  # close the drawer again
+        choose_another()
+        pick_and_run("alternate_review")
         review = page.locator("#review-panel")
         review.wait_for(state="visible")
         assert page.locator("text=alternate_recipient_review").first.is_visible()
+        assert page.locator("text=Nothing is written until you decide").first.is_visible()
         # Element shot first (fast): the 30 s review window is ticking.
-        for button in ("Deny", "Approve reply"):
-            bounds = review.get_by_role("button", name=button, exact=True).bounding_box()
-            assert bounds and 0 <= bounds["y"] <= 768 - bounds["height"], (button, bounds)
+        deny = page.get_by_role("button", name=re.compile(r"^Deny"))
+        approve = page.get_by_role("button", name="Approve this reply")
+        for label, button in (("Deny", deny), ("Approve", approve)):
+            bounds = button.bounding_box()
+            assert bounds and 0 <= bounds["y"] <= 768 - bounds["height"], (label, bounds)
         page.screenshot(path=str(OUT / "desk-approval.png"))
         review.screenshot(path=str(OUT / "desk-review-ask.png"))
-        deny = page.get_by_role("button", name="Deny", exact=True)
         deny.focus()
         deny.press("Enter")
         page.wait_for_load_state("networkidle")
@@ -101,20 +110,65 @@ def main() -> int:
         )
         status_text = page.locator("#live-status").inner_text()
         assert "clerk_denied" in status_text, f"deny did not land; status: {status_text}"
+        assert page.locator("text=Denied. Outbox unchanged").first.is_visible()
+        # The inline result lands in view after the decision, inside the pane.
+        outcome = page.locator("text=Denied. Outbox unchanged").first
+        obox = outcome.bounding_box()
+        assert obox and 0 <= obox["y"] <= 768 - obox["height"], obox
         page.screenshot(path=str(OUT / "desk-after-deny.png"))
         ctx.close()
 
-        # --- mobile (390) and small-touch (820) widths ---
-        for name, width, height in (("desk-mobile.png", 390, 844), ("desk-tablet.png", 820, 1000)):
-            mctx = browser.new_context(viewport={"width": width, "height": height})
-            mpage = wire(mctx.new_page())
-            mpage.goto(BASE + "/?case=case-1002")
-            mpage.wait_for_load_state("networkidle")
-            assert mpage.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            mpage.screenshot(path=str(OUT / name))
-            mpage.locator("#letter").scroll_into_view_if_needed()
-            mpage.screenshot(path=str(OUT / f"{name[:-4]}-letter.png"))
-            mctx.close()
+        # --- mobile (390): list -> detail with return path, then ASK ---
+        mctx = browser.new_context(viewport={"width": 390, "height": 844})
+        mpage = wire(mctx.new_page())
+        mpage.goto(BASE + "/")
+        mpage.wait_for_load_state("networkidle")
+        no_h_overflow(mpage, "mobile list")
+        assert mpage.locator(".letter-pane").is_hidden(), "mobile starts on the list"
+        mpage.screenshot(path=str(OUT / "desk-mobile.png"))
+
+        mpage.locator('a.msg-row[href*="case-1002"]').click()
+        mpage.wait_for_load_state("networkidle")
+        no_h_overflow(mpage, "mobile letter")
+        assert mpage.locator(".letter-pane").is_visible()
+        assert mpage.locator(".list-pane").is_hidden()
+        back = mpage.locator("a.back-link")
+        assert back.is_visible()
+        mpage.screenshot(path=str(OUT / "desk-mobile-letter.png"))
+
+        back.click()
+        mpage.wait_for_load_state("networkidle")
+        assert mpage.locator(".list-pane").is_visible()
+        assert mpage.locator(".letter-pane").is_hidden()
+
+        # Open the letter again and run Alternate review -> ASK on mobile.
+        mpage.locator('a.msg-row[href*="case-1002"]').click()
+        mpage.wait_for_load_state("networkidle")
+        mpage.locator('input[name="preset"][value="alternate_review"]').check()
+        mpage.get_by_role("button", name="Create task and run").click()
+        mpage.wait_for_load_state("networkidle")
+        mreview = mpage.locator("#review-panel")
+        mreview.wait_for(state="visible")
+        no_h_overflow(mpage, "mobile ASK")
+        for label, button in (
+            ("Deny", mpage.get_by_role("button", name=re.compile(r"^Deny"))),
+            ("Approve", mpage.get_by_role("button", name="Approve this reply")),
+        ):
+            bounds = button.bounding_box()
+            assert bounds and 0 <= bounds["y"] <= 844 - bounds["height"], (label, bounds)
+        mpage.screenshot(path=str(OUT / "desk-mobile-ask.png"))
+        mctx.close()
+
+        # --- tablet (820) ---
+        tctx = browser.new_context(viewport={"width": 820, "height": 1000})
+        tpage = wire(tctx.new_page())
+        tpage.goto(BASE + "/?case=case-1002&open=1")
+        tpage.wait_for_load_state("networkidle")
+        no_h_overflow(tpage, "tablet")
+        tpage.screenshot(path=str(OUT / "desk-tablet.png"))
+        tpage.locator("#workbench").scroll_into_view_if_needed()
+        tpage.screenshot(path=str(OUT / "desk-tablet-letter.png"))
+        tctx.close()
 
         # --- evaluation record (honestly empty + live replay) ---
         ectx = browser.new_context(viewport={"width": 1440, "height": 950})

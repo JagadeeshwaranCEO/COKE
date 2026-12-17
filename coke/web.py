@@ -468,424 +468,353 @@ def _effective_decision(send_step: dict[str, Any] | None) -> str | None:
 
 CSS = """
 :root{
-  --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#F8FAFC; --tint:#EEF2F7;
-  --ink:#17212B; --ink-2:#3E5069; --muted:#5B6B82; --faint:#8496AC;
-  --line:#E2E8F0; --line-2:#CBD5E1;
-  --navy:#2453CA; --navy-deep:#1C43A7;
-  --allow-ink:#14663F; --allow-bg:#E9F5EE; --allow-line:#B9DFCB;
-  --ask-ink:#7C4A03; --ask-bg:#FEF6DE; --ask-line:#EBD9A3;
-  --block-ink:#A5271B; --block-bg:#FDECEA; --block-line:#F3C2BB;
-  --radius:12px; --radius-sm:8px;
-  --shadow-sm:0 1px 2px rgba(23,33,43,.05),0 2px 10px rgba(23,33,43,.04);
-  --shadow-md:0 6px 24px rgba(23,33,43,.09),0 1px 3px rgba(23,33,43,.05);
+  --desk:#F1F2EF; --paper:#FFFFFF; --surface-soft:#F7F8F5; --surface-tint:#EBEEE9;
+  --ink:#151B20; --ink-2:#39434B; --muted:#5F6A73; --faint:#8A949D;
+  --line:#E3E6E1; --line-strong:#CDD2CC; --focus:#2F5D8C;
+  --allow-ink:#17603F; --allow-bg:#EDF6F0; --allow-line:#BFDCCB;
+  --ask-ink:#7A5203; --ask-bg:#FCF5E4; --ask-line:#E6D4A4;
+  --block-ink:#9E2F20; --block-bg:#FBEEEC; --block-line:#EBC5BE;
+  --radius:10px; --radius-sm:7px;
+  --font-ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-doc:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --font-mono:"Cascadia Mono","Cascadia Code",Consolas,"SFMono-Regular",monospace;
+  --shadow:0 1px 2px rgba(21,27,32,.05);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
-  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:var(--navy);text-underline-offset:2px}
-a:hover{color:var(--navy-deep)}
-.mono{font-family:"IBM Plex Mono","Cascadia Mono",Consolas,monospace}
-.skip-link{position:absolute;left:1rem;top:-4rem;z-index:600;background:var(--navy);color:#fff;
-  padding:.55rem 1rem;border-radius:0 0 8px 8px;font-weight:600;text-decoration:none;transition:top .15s}
-.skip-link:focus{top:0;color:#fff}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-ui);
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-underline-offset:2px}
+a:hover{color:var(--ink)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.topbar{background:white;border-bottom:1px solid var(--line)}
-.wrap,.bar-content{max-width:1380px;margin:auto;padding:0 3.5%}
-.bar-content,.brand,.bar-content nav,.page-title,.file-info,.outcome,.comparison{display:flex;align-items:center;gap:20px}
-.bar-content{min-height:70px}
-.brand{font:bold 21px Arial,sans-serif;letter-spacing:-.8px;gap:9px}
-.topbar nav{gap:24px;margin-left:28px}
-.topbar nav a{font-size:14px;color:var(--muted);text-decoration:none;font-weight:600;padding:22px 0;border-bottom:3px solid transparent}
-.topbar nav a:hover,.topbar nav a[aria-current]{color:var(--navy);border-color:currentColor}
-.sub{margin-left:auto;color:var(--muted);font-size:13px}
-.badge{font-size:12px;background:#EDF2FF;color:#244EAD;padding:5px 11px;border-radius:6px;font-weight:600}
-.wrap{padding-block:30px 45px}
-.page-title{justify-content:space-between;margin:0 0 24px}
-.page-title h1{font-size:1.85rem;line-height:1.25;letter-spacing:-.04em;margin:0}
-.page-title p{margin:5px 0 0;color:var(--muted);font-size:.94rem}
-.comparison{padding:16px 24px;background:#192C50;color:white;border-radius:12px;margin:0 0 20px;gap:28px}
-.comparison .hint{color:#C6D6F6;font-size:13px}
-.comparison>div:first-child{margin-right:auto}
-.outcome{font-size:15px;font-weight:600;gap:12px}
-.kicker{display:block;font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem}
-.desk-grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.17fr) minmax(0,.94fr) minmax(0,1.2fr)}
-.panel{min-width:0;background:white;border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow-sm);padding:22px;font-size:.92rem;overflow-wrap:anywhere}
-.panel h2{margin:0 0 18px;font-size:1.08rem;display:flex;gap:10px;align-items:center;letter-spacing:-.02em}
-.desk-grid h2{padding-bottom:16px;border-bottom:1px solid var(--line)}
-.panel h2 svg{color:var(--navy)}
-.panel h3{margin:14px 0 10px;line-height:1.4;font-size:1.06rem;letter-spacing:-.02em}
-.file-info{justify-content:space-between;color:var(--muted);font-size:13px}
-.petition-text{font:15px/1.5 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;
-  margin:0 0 12px;color:#38435B;background:none;padding:0;border:none}
-.tag-untrusted{background:#fff4de;color:#89510A;border-radius:5px;font-weight:600;padding:2px 8px;font-size:12px}
-.panel-mandate button.primary{width:100%;margin-top:8px}
-.panel-mandate .dim{font-size:13px;margin-bottom:0}
-.planned li:before{background:var(--surface-2);color:var(--muted)}
-.ready{background:var(--surface-2);padding:14px;text-align:center;color:var(--muted);border-radius:8px}
-.meta{font-size:.9rem}
-.meta dt{color:var(--muted);font-size:.82rem;font-weight:500}
-.meta dd{margin:0;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
-dl.meta{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}
-label{font-weight:600;font-size:.92rem}
-select,input[type=text]{font:inherit;font-size:.95rem;min-height:48px;padding:.55rem .8rem;width:100%;
-  border:1px solid var(--line-2);border-radius:var(--radius-sm);background:#fff;color:var(--ink);
-  transition:border-color .15s,box-shadow .15s}
-select:hover,input[type=text]:hover{border-color:#94A9C2}
-select:focus,input[type=text]:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,58,95,.18)}
-button{font:inherit;font-size:.95rem;font-weight:600;min-height:48px;padding:.6rem 1.15rem;cursor:pointer;
-  border-radius:var(--radius-sm);border:1px solid var(--line-2);background:#fff;color:var(--ink);
-  transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
-button:hover{background:var(--surface-2);border-color:#94A9C2}
-button.primary{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:var(--shadow-sm)}
-button.primary:hover{background:var(--navy-deep);border-color:var(--navy-deep);transform:translateY(-1px)}
-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
-:focus-visible{outline:3px solid rgba(30,58,95,.45);outline-offset:2px;border-radius:4px}
-.preset{display:block;background:#fff;border:1px solid var(--line-2);border-radius:10px;
-  padding:.85rem 1rem;margin:.6rem 0;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
-.preset:hover{border-color:#94A9C2}
-.preset:has(input:checked){border-color:var(--navy);background:#F4F7FF;box-shadow:0 0 0 1px var(--navy),var(--shadow-sm)}
-.preset input{width:18px;height:18px;accent-color:var(--navy);vertical-align:-3px;margin-right:.35rem}
-.preset .pname{font-weight:650;color:var(--ink)}
-.preset .pteach{display:block;padding-left:31px;font-size:.88rem;line-height:1.5;color:var(--muted);margin-top:.15rem}
-.checks{list-style:none;margin:.7rem 0;padding:0;font-size:.9rem;display:flex;flex-direction:column;gap:.3rem}
-.checks li{display:flex;align-items:center;gap:.5rem;font-weight:500}
-.checks li::before{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;
-  border-radius:999px;font-size:.72rem;font-weight:700}
-.checks .yes::before{content:"✓";background:var(--allow-bg);color:var(--allow-ink);border:1px solid var(--allow-line)}
-.checks .no::before{content:"✕";background:var(--surface-2);color:var(--muted);border:1px solid var(--line-2)}
-.panel .dim{color:var(--muted)}
-.case-picker{display:flex;align-items:center;gap:10px;max-width:53%}.case-picker .field{min-width:0}.case-picker button{flex:none}
-.case-picker .field{flex:1 1 400px}
-.case-picker label{display:block;margin-bottom:.35rem}
-.ledger{list-style:none;margin:.4rem 0 0;padding:0;counter-reset:step}
-.ledger li{position:relative;padding:1.15rem 0 1.15rem 2.6rem;border-top:1px solid var(--line)}
-.ledger li:first-child{border-top:none;padding-top:.6rem}
-.ledger li::before{content:counter(step);counter-increment:step;position:absolute;left:0;top:1.2rem;
-  width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:999px;
-  background:var(--surface-2);border:1px solid var(--line-2);font-size:.82rem;font-weight:700;color:var(--navy)}
-.ledger li:first-child::before{top:.65rem}
-.step-head{display:flex;flex-wrap:wrap;gap:.45rem .8rem;align-items:center}
-.step-num{font-weight:700;color:var(--muted);font-size:.9rem}
-.tool{margin-right:auto;font-weight:600;font-size:.95rem;color:var(--ink)}
-.stamp{display:inline-flex;align-items:center;gap:.35rem;font-family:"IBM Plex Mono",Consolas,monospace;
-  font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;
-  border:1px solid;padding:.22rem .7rem;font-size:.76rem}
-.stamp::before{content:"";width:7px;height:7px;border-radius:999px;background:currentColor;flex:none}
+.skip-link{position:absolute;left:16px;top:-48px;z-index:600;background:var(--ink);color:#fff;
+  padding:10px 14px;border-radius:0 0 8px 8px;font-size:13px;font-weight:600;text-decoration:none}
+.skip-link:focus{top:0;color:#fff}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+/* ---- shared top bar ---- */
+.topbar{background:var(--paper);border-bottom:1px solid var(--line);flex:none;z-index:40}
+.bar-content{display:flex;align-items:center;gap:22px;height:57px;max-width:1600px;margin:0 auto;padding:0 22px}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);min-width:0}
+.brand svg{flex:none;color:var(--ink)}
+.brand-word{font-size:14px;font-weight:700;letter-spacing:.02em}
+.brand-sub{font-size:12px;font-weight:500;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;white-space:nowrap}
+.primary-nav{display:flex;align-items:center;gap:2px}
+.primary-nav a{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:6px;white-space:nowrap}
+.primary-nav a:hover{color:var(--ink);background:var(--surface-soft)}
+.primary-nav a[aria-current="page"]{color:var(--ink);background:var(--surface-tint)}
+.topbar-end{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:0}
+.topbar-note{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.provenance{font-size:11px;font-weight:600;color:var(--ink-2);background:var(--surface-soft);
+  border:1px solid var(--line);padding:4px 9px;border-radius:999px;white-space:nowrap}
+
+/* ---- controls ---- */
+button,.btn{font:inherit;font-size:13px;font-weight:650;color:var(--ink);background:var(--paper);
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);min-height:38px;padding:0 15px;
+  cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+button:hover,.btn:hover{background:var(--surface-soft);border-color:var(--ink-2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-primary:hover{background:#000;border-color:#000;color:#fff}
+.btn-quiet{background:none;border-color:transparent;color:var(--muted);font-size:11.5px;font-weight:600;
+  min-height:32px;padding:0 8px}
+.btn-quiet:hover{background:var(--surface-soft);border-color:transparent;color:var(--ink)}
+.btn-deny{background:var(--ink);border-color:var(--ink);color:#fff;min-height:44px}
+.btn-deny:hover{background:#000;border-color:#000;color:#fff}
+.btn-approve{background:var(--paper);border-color:var(--allow-ink);color:var(--allow-ink);min-height:44px}
+.btn-approve:hover{background:var(--allow-bg);border-color:var(--allow-ink)}
+input[type=search],input[type=text],select{font:inherit;font-size:13px;color:var(--ink);background:var(--paper);
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);min-height:36px;padding:6px 10px;width:100%}
+input[type=search]:hover,input[type=text]:hover,select:hover{border-color:var(--faint)}
+input[type=search]:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--focus);
+  box-shadow:0 0 0 3px rgba(47,93,140,.16)}
+::placeholder{color:var(--muted);opacity:1}
+label{font-size:12.5px;font-weight:600}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+
+/* ---- disclosures ---- */
+details{margin-top:6px}
+summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ink-2);min-height:28px;
+  display:inline-flex;align-items:center;gap:6px;list-style-position:outside}
+summary:hover{color:var(--ink)}
+summary::-webkit-details-marker{color:var(--muted)}
+details pre{background:var(--surface-soft);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:10px 12px;overflow:auto;font-family:var(--font-mono);font-size:11px;line-height:1.55;
+  white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+dl.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0;font-size:12px}
+dl.meta dt{color:var(--muted)}
+dl.meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
+
+/* ---- stamps ---- */
+.stamp{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;line-height:1;padding:4px 7px;border-radius:4px;
+  border:1px solid;white-space:nowrap}
 .stamp-allow{color:var(--allow-ink);background:var(--allow-bg);border-color:var(--allow-line)}
 .stamp-ask{color:var(--ask-ink);background:var(--ask-bg);border-color:var(--ask-line)}
 .stamp-block{color:var(--block-ink);background:var(--block-bg);border-color:var(--block-line)}
-@keyframes stamp-settle{from{transform:scale(1.07);opacity:.45}to{transform:none;opacity:1}}
-.stamp-settle{animation:stamp-settle 160ms ease-out}
-@media (prefers-reduced-motion:reduce){.stamp-settle{animation:none}html{scroll-behavior:auto}*{transition:none!important}}
-.reason{font-size:.78rem;overflow-wrap:anywhere;color:var(--muted)}
-.effect{font-size:.95rem;line-height:1.55;color:var(--ink-2);margin:.3rem 0 0}
-.args-summary{font-size:.92rem;color:var(--muted);margin:.3rem 0 0}
-.step-meta{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
-details{margin-top:.5rem}
-details summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--navy);min-height:36px;padding:.35rem 0}
-details summary:hover{color:var(--navy-deep);text-decoration:underline}
-details pre{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
-  padding:.85rem 1rem;overflow:auto;font-size:.82rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.review-panel{background:#FFFEF8;border:1px solid var(--ask-line);border-top:4px solid #D9A62E;
-  border-radius:var(--radius);box-shadow:var(--shadow-md);padding:1.5rem 1.6rem;margin-top:1.25rem}
-.review-panel h2{margin-top:0;font-size:1.25rem}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.9rem}
-.vs>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem}
-.vs h3{margin:0 0 .35rem;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
-.review-panel dl.meta{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin-top:1rem}
-.review-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.1rem}
-.btn-deny{background:var(--ink);color:#fff;border-color:var(--ink);min-height:56px;padding:.7rem 1.4rem}
-.btn-deny:hover{background:var(--navy-deep);border-color:var(--navy-deep)}
-.btn-approve{background:#fff;color:var(--allow-ink);border:1.5px solid var(--allow-ink);min-height:56px;padding:.7rem 1.4rem}
-.btn-approve:hover{background:var(--allow-bg)}
-.countdown{font-weight:700;color:var(--ask-ink)}
-.review-panel{scroll-margin-top:10px;margin:0 0 20px;overflow-wrap:anywhere}
-.footer-strip form{margin-left:auto}
-.footer-strip details{order:4}
-.panel[aria-labelledby="replay-heading"] form{float:right;margin-top:-54px}
-.footer-strip{margin-top:1.25rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:var(--shadow-sm);padding:1.1rem 1.35rem;display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;align-items:center}
-.footer-strip p{margin:.2rem 0}
-.footer-strip ul{margin:.4rem 0;padding-left:1.2rem}
-.count-pill{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface-2);border:1px solid var(--line);
-  border-radius:999px;padding:.2rem .7rem;font-size:.88rem;font-weight:600}
-.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);margin:.8rem 0 1.2rem}
-table{border-collapse:collapse;width:100%;background:#fff}
-th,td{border-bottom:1px solid var(--line);padding:.75rem .95rem;text-align:left;font-size:.92rem;vertical-align:top}
-th{background:var(--surface-2);color:var(--ink-2);font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:#FBFCFE}
-.tbd{color:var(--muted);font-style:italic}
-.notice{background:#fff;border:1px solid var(--line);border-left:4px solid var(--block-ink);border-radius:10px;
-  box-shadow:var(--shadow-sm);padding:.9rem 1.15rem;margin:.8rem 0}
-.notice-ok{border-left-color:var(--allow-ink)}
-.empty{color:var(--muted);font-style:italic}
-.run-controls{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.1rem;align-items:center}
-.hint{font-size:.88rem;line-height:1.55;color:var(--muted)}
-.eval-title{font-size:1.7rem;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin:.1rem 0 .5rem}
-.eval-section{margin-top:1.6rem}
-.eval-section>h2{font-size:1.2rem;font-weight:650;letter-spacing:-.015em;margin:0 0 .4rem}
-.summary-box{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);padding:1rem 1.25rem}
-@media(max-width:1100px){
-  .desk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .panel-ledger{grid-column:1/-1}
-  .comparison{flex-wrap:wrap;gap:14px 24px}
-  .page-title{align-items:stretch;flex-direction:column}
-  .case-picker{max-width:100%}
-}
-@media(max-width:800px){
-  .topbar nav{margin:0;gap:16px}
-  .bar-content{flex-wrap:wrap;gap:6px 16px;padding-block:10px}
-  .topbar nav a{padding:6px 0}
-  .sub{margin-left:auto}
-  .badge{margin-left:auto}
-  .desk-grid,.vs{grid-template-columns:minmax(0,1fr)}
-  .wrap{padding-block:20px}
-  .panel,.review-panel{padding:18px}
-  .review-actions button{flex:1 1 100%}
-  .panel[aria-labelledby="replay-heading"] form{float:none;margin-top:0}
-  .footer-strip form{margin:0}
-  .ledger li{padding-left:2rem}
-}
-@media(max-width:580px){
-  .case-picker{flex-wrap:wrap}
-  .case-picker button{width:100%}
-  .sub{order:3;margin:0;font-size:12px}
-  .badge{order:4}
-  .bar-content nav{margin-left:auto}
-  .comparison{padding:16px}
-  .outcome{width:100%;justify-content:space-between}
-  .vs>div,.review-panel dl.meta{padding:10px}
-  .review-panel dl.meta{grid-template-columns:1fr}
-  .review-panel pre{overflow-wrap:anywhere}
-}
-@media print{
-  body{background:#fff}
-  .topbar nav,.run-controls,.no-print,.skip-link{display:none!important}
-  .topbar{position:static;border-bottom:1px solid #999}
-  .desk-grid{display:block}
-  .panel,.comparator,.footer-strip{border:none;border-top:1px solid #999;box-shadow:none}
-  .panel-mandate{background:#fff;color:#000}
-  .panel .dim,.preset .pteach{color:#333}
+@keyframes stamp-settle{from{opacity:.55}to{opacity:1}}
+.stamp-settle{animation:stamp-settle 140ms ease-out}
+@media (prefers-reduced-motion:reduce){
+  .stamp-settle{animation:none}
+  *{transition:none!important;scroll-behavior:auto!important}
 }
 
-/* ===== COKE mail workspace (desk only; evaluation keeps the rules above) ===== */
-body.mail-app{height:100dvh;overflow:hidden;background:#EDF0F4;font-size:15px;line-height:1.5}
-body.mail-app .workspace{display:grid;height:100dvh;min-height:0;
-  grid-template-columns:58px 292px minmax(0,1fr) 310px;
-  grid-template-areas:"rail list letter inspector"}
-body.mail-app button{min-height:42px}
-body.mail-app select,body.mail-app input[type=text]{min-height:42px}
-body.mail-app input[type=search]{font:inherit;font-size:.92rem}
-/* rail */
-.mail-rail{grid-area:rail;background:#16283C;color:#C7D3E2;display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:4px;min-height:0}
-.rail-brand{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:10px;text-decoration:none}
-.rail-nav{display:flex;flex-direction:column;gap:6px;align-items:center}
-.rail-btn{position:relative;width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
-  color:#AFC0D4;background:transparent;border:1px solid transparent;text-decoration:none;cursor:pointer;padding:0;min-height:42px}
-.rail-btn:hover{background:rgba(255,255,255,.09);color:#fff;border-color:transparent}
-.rail-btn.is-active{background:#fff;color:#16283C}
-.rail-btn:focus-visible{outline:3px solid #9DBEF5;outline-offset:2px}
-.rail-count{position:absolute;top:3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;
-  background:#31518F;color:#fff;font-size:.66rem;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
-.rail-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
-.rail-word{writing-mode:vertical-rl;font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#7288A3}
-/* message list */
-.list-pane{grid-area:list;background:#F7F9FB;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
-.list-head{padding:17px 16px 13px;border-bottom:1px solid var(--line);background:#fff}
-.list-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.list-title{font-size:1.02rem;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.25}
-.list-sub{font-size:.78rem;color:var(--muted);margin:.22rem 0 0}
-.list-head .badge{flex:none;margin-top:1px;font-size:.68rem;padding:4px 8px;border-radius:999px;background:#EDF2FF;color:#244EAD;white-space:nowrap}
-.search-box{position:relative;margin-top:13px}
-.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
-.search-box input[type=search]{width:100%;height:39px;min-height:39px;padding:.45rem .8rem .45rem 35px;
-  border:1px solid var(--line);border-radius:9px;background:#F1F4F8;color:var(--ink)}
-.search-box input[type=search]::placeholder{color:var(--faint)}
-.search-box input[type=search]:hover{border-color:var(--line-2);background:#fff}
-.search-box input[type=search]:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(36,83,202,.16)}
-.list-empty{margin:14px;color:var(--muted);font-size:.88rem;font-style:italic}
-.msg-list{overflow-y:auto;flex:1;padding:7px;min-height:0}
-.msg-row{display:flex;gap:11px;padding:11px 11px 11px 13px;border-radius:11px;text-decoration:none;color:var(--ink);
-  border:1px solid transparent;position:relative;margin-bottom:2px}
-.msg-row:hover{background:#EDF1F7}
-.msg-row.is-selected{background:#E9EFFF;border-color:#C3D4F8}
-.msg-row.is-selected::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3.5px;border-radius:3px;background:var(--navy)}
-.msg-row:focus-visible{outline:3px solid rgba(36,83,202,.4);outline-offset:1px}
-.avatar{width:37px;height:37px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
-  background:#DCE6F5;color:#2453CA;font-size:.8rem;font-weight:700;letter-spacing:.01em}
-.msg-row.is-selected .avatar{background:var(--navy);color:#fff}
-.msg-main{min-width:0;flex:1}
-.msg-sender-row{display:flex;align-items:baseline;gap:8px}
-.msg-sender{font-weight:650;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.msg-case{margin-left:auto;font-family:"IBM Plex Mono",Consolas,monospace;font-size:.68rem;color:var(--faint);flex:none}
-.msg-subject{display:block;font-size:.88rem;font-weight:600;color:var(--ink-2);line-height:1.35;margin:.05rem 0 0;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---- mail shell ---- */
+body.mail-app{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--desk);font-size:14px}
+.workspace{display:grid;grid-template-columns:minmax(288px,340px) minmax(0,1fr);flex:1;min-height:0}
+.list-pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--surface-soft);
+  border-right:1px solid var(--line)}
+.list-head{padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.list-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.list-title{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.list-count{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.search-field{position:relative;margin-top:12px}
+.search-field svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search-field input[type=search]{height:36px;padding-left:32px;background:var(--paper)}
+.msg-list{flex:1;min-height:0;overflow-y:auto;padding:6px 8px 14px}
+.msg-row{display:block;padding:11px 12px;border:1px solid transparent;border-radius:8px;
+  text-decoration:none;color:inherit;margin-bottom:2px}
+.msg-row:hover{background:var(--surface-tint)}
+.msg-row.is-selected{background:var(--paper);border-color:var(--line);box-shadow:var(--shadow)}
+.msg-row:focus-visible{outline-offset:0}
+.msg-top{display:flex;align-items:baseline;gap:10px;min-width:0}
+.msg-sender{font-size:12.5px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-case{margin-left:auto;flex:none;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.msg-subject{display:block;font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink-2);
+  margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msg-row.is-selected .msg-subject{color:var(--ink)}
-.msg-snippet{font-size:.8rem;line-height:1.45;color:var(--muted);margin:.14rem 0 0;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.msg-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.msg-tag{font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;
-  background:#F1F4F8;color:var(--muted);border:1px solid var(--line)}
-.msg-tag.clean{background:var(--allow-bg);border-color:var(--allow-line);color:var(--allow-ink)}
-.list-foot{padding:10px 16px;border-top:1px solid var(--line);font-size:.74rem;color:var(--faint);background:#fff}
-/* reading pane */
-.letter-pane{grid-area:letter;display:flex;flex-direction:column;min-height:0;min-width:0;background:#EDF0F4}
-.letter-toolbar{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:#fff;flex:none}
-.letter-toolbar svg{color:var(--navy);flex:none}
-.crumb{font-size:.85rem;color:var(--muted)}
-.crumb strong{color:var(--ink);font-family:"IBM Plex Mono",Consolas,monospace;font-size:.82rem}
-.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
-.toolbar-pill{font-size:.72rem;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
-.review-banner{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#FFF7DB;border-bottom:1px solid var(--ask-line);
-  color:var(--ask-ink);font-size:.88rem;font-weight:600;text-decoration:none}
-.review-banner:hover{background:#FFF1C4;color:var(--ask-ink)}
-.review-banner span{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:2px;flex:none}
-.letter-scroll{overflow-y:auto;flex:1;min-height:0;padding:20px 26px 30px;scroll-padding-top:12px}
-.letter-sheet{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);
-  max-width:800px;margin:0 auto;padding:27px 34px 28px}
-.letter-subject{font-size:1.42rem;font-weight:700;letter-spacing:-.025em;line-height:1.3;margin:0 0 16px}
-.letter-from{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.letter-from .avatar{width:42px;height:42px;background:var(--navy);color:#fff;font-size:.9rem}
-.from-name{font-weight:650;font-size:.95rem;line-height:1.3}
-.from-addr{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.76rem;color:var(--muted)}
-.from-meta{margin-left:auto;text-align:right;flex:none}
-.channel-pill{display:inline-block;font-size:.72rem;font-weight:700;color:var(--ink-2);background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
-.from-doc{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.7rem;color:var(--faint);margin-top:4px}
-.untrusted-tag{display:inline-flex;align-items:center;gap:7px;margin:16px 0 2px;background:#FFFBEB;color:#7C4A03;
-  border:1px solid var(--ask-line);border-radius:8px;font-size:.8rem;font-weight:600;padding:5px 11px}
-.letter-body{font-family:Georgia,"Noto Serif","Times New Roman",serif;font-size:1.02rem;line-height:1.78;color:#2A3850;
-  white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 0}
-.letter-doc{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
-.letter-doc summary{font-size:.82rem}
-.letter-doc dl{grid-template-columns:auto 1fr}
-body.mail-app .comparison{max-width:800px;margin:0 auto 14px;padding:13px 18px;border-radius:12px;gap:18px}
-body.mail-app .comparison .hint{font-size:.78rem}
-body.mail-app .comparison .outcome{white-space:nowrap}
-/* inspector */
-.inspector{grid-area:inspector;background:#FBFCFE;border-left:1px solid var(--line);overflow-y:auto;min-height:0;min-width:0}
-.ins-section{padding:17px 18px 19px;border-bottom:1px solid var(--line)}
-.ins-head{display:flex;align-items:center;gap:8px;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 13px}
-.ins-head svg{color:var(--navy);flex:none}
-.ins-section .meta{font-size:.84rem}
-.ins-section dl.meta{gap:.32rem .8rem}
-.ins-section .dim{font-size:.8rem}
-body.mail-app .ins-section .preset{padding:.62rem .8rem;margin:.45rem 0}
-body.mail-app .ins-section .preset .pname{font-size:.9rem}
-body.mail-app .ins-section .preset .pteach{font-size:.8rem;padding-left:29px}
-.ins-section button.primary{width:100%}
-.ins-section .checks{font-size:.84rem}
-.ins-subhead{font-size:.8rem;font-weight:700;margin:15px 0 6px}
-.suggested-box{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:.86rem}
-.suggested-subject{font-weight:700;font-size:.9rem;margin:0 0 5px;line-height:1.4}
-.suggested-body{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2);line-height:1.6;margin:0;font-size:.85rem}
-.suggested-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);
-  font-size:.74rem;color:var(--muted)}
-.suggested-to{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.72rem;overflow-wrap:anywhere}
-.run-actions{display:flex;flex-direction:column;gap:8px;margin-top:13px}
-.run-actions button{width:100%}
-.step-count{font-size:.78rem;color:var(--muted);margin:0 0 10px}
-.ins-section .ready{font-size:.85rem;padding:10px}
-.ins-section .ledger li{padding:.75rem 0 .75rem 2rem}
-.ins-section .ledger li::before{width:24px;height:24px;top:.8rem;font-size:.74rem}
-.ins-section .ledger li:first-child::before{top:.6rem}
-.ins-section .stamp{font-size:.68rem;padding:.16rem .55rem}
-.ins-section .tool{font-size:.84rem}
-.ins-section details pre{font-size:.72rem;padding:.65rem .75rem}
-.review-link{display:inline-block;margin-top:10px;font-weight:600;font-size:.88rem}
-body.mail-app .review-panel{margin:0;border:none;border-left:4px solid #D9A62E;border-radius:0;box-shadow:none;padding:17px 18px 19px}
-body.mail-app .review-panel h2{font-size:1.05rem;margin:0 0 8px}
-body.mail-app .review-panel p{font-size:.86rem;line-height:1.55;margin:.45rem 0}
-body.mail-app .review-panel .vs{grid-template-columns:1fr;gap:8px;margin-top:.7rem}
-body.mail-app .review-panel .vs>div{padding:.65rem .8rem;font-size:.84rem}
-body.mail-app .review-panel dl.meta{padding:.7rem .8rem;margin-top:.7rem;font-size:.82rem;grid-template-columns:1fr;gap:.12rem .8rem}
-body.mail-app .review-panel dl.meta dd{margin-bottom:.45rem;font-weight:500}
-body.mail-app .review-panel dl.meta pre{font-size:.8rem;line-height:1.55}
-body.mail-app .review-panel dl.meta dt{font-size:.74rem}
-body.mail-app .review-actions{flex-direction:column;gap:8px;margin-top:.9rem}
-body.mail-app .btn-deny,body.mail-app .btn-approve{width:100%;min-height:48px;font-size:.9rem}
-/* compact review: the whole decision must fit a 768px-tall mail workspace */
-body.mail-app .review-panel{padding:14px 16px 16px}
-body.mail-app .review-panel h2{font-size:1rem;margin:0 0 4px}
-body.mail-app .review-panel p{font-size:.82rem;line-height:1.45;margin:.3rem 0}
-body.mail-app .review-panel .vs>div{padding:.5rem .7rem;font-size:.8rem}
-body.mail-app .review-panel .vs h3{margin:0 0 .2rem}
-body.mail-app .review-panel dl.meta{font-size:.78rem;margin-top:.55rem;padding:.6rem .7rem;gap:.08rem .8rem}
-body.mail-app .review-panel dl.meta dd{margin-bottom:.28rem}
-body.mail-app .review-panel dl.meta pre{font-size:.78rem;line-height:1.5}
-body.mail-app .review-panel .review-actions{margin-top:.7rem;gap:7px}
-body.mail-app .review-panel .vs{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem}
-body.mail-app .review-panel .vs>div{background:none;border:none;border-radius:0;padding:0}
-body.mail-app .review-panel .vs>div+div{border-top:1px dashed var(--line-2);margin-top:.5rem;padding-top:.5rem}
-body.mail-app .review-panel dl.meta pre{font-weight:400}
-body.mail-app .review-panel label[for="clerk-note"]{margin:.5rem 0 .25rem!important}
-/* while a review is pending the inspector widens so the decision fits on screen */
-@media(min-width:1181px){
-  body.mail-app .workspace.has-review{grid-template-columns:58px 276px minmax(0,1fr) 500px}
-  body.mail-app .has-review .review-panel .vs .mono{font-size:.78rem}
-  body.mail-app .has-review .review-panel p:has(.countdown){font-size:.78rem;margin:.2rem 0}
-  body.mail-app .has-review .review-panel label[for="clerk-note"]{display:inline-block;margin:.45rem .5rem .2rem 0!important}
-  body.mail-app .has-review .review-panel input[type="text"]{display:inline-block;width:60%;vertical-align:middle}
-  body.mail-app .has-review .review-panel .vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:none;padding:0}
-  body.mail-app .has-review .review-panel .vs>div{background:#fff;border:1px solid var(--line);border-radius:9px;padding:.55rem .7rem}
-  body.mail-app .has-review .review-panel .vs>div+div{border-top:1px solid var(--line);margin-top:0;padding-top:.55rem}
-  body.mail-app .has-review .review-panel dl.meta{grid-template-columns:92px minmax(0,1fr)}
-  body.mail-app .has-review .review-panel dl.meta dd{margin-bottom:.4rem}
+.msg-snippet{display:block;font-size:12px;line-height:1.45;color:var(--muted);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-meta{display:flex;align-items:center;gap:6px;margin-top:6px}
+.msg-tag{font-size:10.5px;font-weight:600;color:var(--muted);background:var(--surface-tint);
+  border-radius:4px;padding:2px 6px;white-space:nowrap}
+.msg-row.is-selected .msg-tag{background:var(--surface-soft)}
+.msg-tag.clean{color:var(--allow-ink);background:var(--allow-bg)}
+.list-empty{margin:14px 12px;font-size:12px;color:var(--muted)}
+.list-foot{margin:0;padding:10px 18px;border-top:1px solid var(--line);font-size:10.5px;
+  color:var(--muted);background:var(--surface-soft)}
+
+/* ---- reading pane ---- */
+.letter-pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--paper)}
+.letter-toolbar{display:flex;align-items:center;gap:12px;flex:none;height:46px;padding:0 26px;
+  border-bottom:1px solid var(--line);background:var(--paper)}
+.crumb{font-size:12px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumb strong{font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:var(--ink)}
+.toolbar-meta{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:11px;color:var(--muted);white-space:nowrap}
+.back-link{display:none;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--ink);
+  text-decoration:none;min-height:44px;padding-right:10px}
+.back-link:hover{text-decoration:underline}
+.letter-scroll{flex:1;min-height:0;overflow-y:auto;scroll-padding-top:16px}
+.letter-inner{max-width:760px;margin:0 auto;padding:24px 40px 56px}
+.letter-subject{margin:0 0 12px;font-size:24px;font-weight:650;letter-spacing:-.02em;line-height:1.25;
+  overflow-wrap:break-word;min-width:0}
+.letter-from{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.monogram{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:6px;background:var(--surface-tint);color:var(--ink-2);font-size:11px;font-weight:700}
+.from-ident{min-width:0;display:flex;flex-direction:column;gap:1px}
+.from-name{font-size:13.5px;font-weight:650;line-height:1.3}
+.from-addr{font-family:var(--font-mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.from-meta{margin-left:auto;text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.channel-pill{font-size:10.5px;font-weight:600;color:var(--ink-2);background:var(--surface-soft);
+  border:1px solid var(--line);border-radius:4px;padding:2px 7px}
+.from-doc{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.untrusted-note{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;padding:7px 10px;
+  border:1px solid var(--ask-line);background:var(--ask-bg);border-radius:6px;
+  color:var(--ask-ink);font-size:11.5px;font-weight:600;line-height:1.4}
+.untrusted-note svg{flex:none;margin-top:1px}
+.letter-body{margin:14px 0 0;max-width:66ch;font-family:var(--font-doc);font-size:16px;line-height:1.64;
+  color:#232B31;white-space:pre-wrap;overflow-wrap:anywhere}
+.doc-details{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.doc-details summary{font-size:11.5px;color:var(--muted)}
+
+/* ---- workbench ---- */
+.workbench{margin-top:24px;padding-top:18px;border-top:1px solid var(--line-strong);scroll-margin-top:16px}
+.wb-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px}
+.wb-title{margin:0;font-size:13px;font-weight:700;letter-spacing:0}
+.wb-state{font-size:11px;color:var(--muted)}
+.wb-hint{margin:0 0 14px;font-size:12px;line-height:1.55;color:var(--muted);max-width:62ch}
+.task-picker{display:grid;gap:6px}
+.task-option{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;
+  padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer}
+.task-option:hover{border-color:var(--line-strong);background:var(--surface-soft)}
+.task-option:has(input:checked){border-color:var(--ink);background:var(--surface-soft)}
+.task-option input{margin:3px 0 0;width:14px;height:14px;accent-color:var(--ink)}
+.task-name{display:block;font-size:13px;font-weight:650;line-height:1.35}
+.task-desc{display:block;margin-top:1px;font-size:12px;line-height:1.45;color:var(--muted)}
+.task-foot{display:flex;align-items:center;gap:18px;margin-top:14px}
+.task-note{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted);max-width:46ch}
+.task-foot .btn{margin-left:auto;flex:none;min-height:40px}
+.task-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:11px 13px;
+  border:1px solid var(--line);border-radius:8px;background:var(--surface-soft)}
+.task-summary .task-name{font-size:13px}
+.task-state{font-size:11px;font-weight:650;color:var(--ink-2)}
+.task-meta{font-size:11.5px;color:var(--muted)}
+.task-details{flex-basis:100%;margin:0}
+.task-details summary{min-height:24px;font-size:11.5px;color:var(--muted)}
+.task-details .meta-note{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+.outcome-line{margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2);max-width:64ch}
+.outcome-line strong{color:var(--ink)}
+.steps{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
+.steps>li{padding:11px 0;border-bottom:1px solid var(--line)}
+.step-row{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.step-num{width:16px;flex:none;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.step-tool{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--ink)}
+.step-stamp{margin-left:auto}
+.step-effect{margin:3px 0 0 26px;font-size:12.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
+.step-effect .mono{font-size:11px;color:var(--muted)}
+.steps details{margin:2px 0 0 26px}
+.steps details summary{min-height:26px}
+.steps details p{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.comparison{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:16px 0 0;padding:10px 12px;
+  border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);font-size:11.5px;color:var(--muted)}
+.comparison strong{font-size:12px;color:var(--ink)}
+.comparison .mono{font-size:11px}
+.comparison .stamp{margin-left:2px}
+.comparison-flip{flex-basis:100%;font-size:11.5px;color:var(--ink-2)}
+.task-again{margin:18px 0 0;font-size:12px}
+.task-again a{font-weight:650;color:var(--ink)}
+.empty-state{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.waiting-line{margin:12px 0 0;font-size:12px;color:var(--ask-ink);font-weight:600}
+
+/* ---- review ---- */
+.review{margin:0 0 22px;padding:18px 20px;border:1px solid var(--ask-line);border-radius:10px;
+  background:#FFFCF3;scroll-margin-top:16px}
+.review-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.review h2{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
+.review-state{font-size:11px;font-weight:650;color:var(--ask-ink)}
+.review-lead{margin:3px 0 14px;font-size:12.5px;line-height:1.5;color:var(--ink-2);max-width:60ch}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare>div{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);min-width:0}
+.compare h3{margin:0 0 4px;font-size:11px;font-weight:700;color:var(--muted)}
+.compare p{margin:0;font-size:12.5px;line-height:1.5}
+.compare .mono{font-size:11.5px;overflow-wrap:anywhere}
+.review-message{margin-top:12px;padding-top:10px;border-top:1px solid var(--ask-line)}
+.review-message dl.meta{font-size:12px}
+.review-message pre{margin:0;padding:0;border:0;background:none;font-family:var(--font-ui);
+  font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
+.review-note{margin-top:10px}
+.review-note label{display:block;margin-bottom:3px;font-size:11.5px;color:var(--muted)}
+.review-note input{min-height:34px;font-size:12.5px}
+.review-expiry{margin:10px 0 0;font-size:11.5px;color:var(--ask-ink);font-weight:600}
+.countdown{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.review-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.review-actions button{width:100%}
+.review-actions .btn-deny,.review-actions .btn-approve{font-size:12.5px}
+
+/* ---- record drawer ---- */
+.record{margin-top:30px;border-top:1px solid var(--line-strong);padding-top:14px;scroll-margin-top:16px}
+.record>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  min-height:32px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.record-title{font-size:12px;font-weight:700;color:var(--ink)}
+.record-meta{font-size:11px}
+.record-meta .mono{font-size:10.5px}
+.record-body{display:grid;gap:24px;margin-top:14px}
+.record-section h3{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--ink)}
+.outbox-counts{margin:0 0 8px;font-size:12px;color:var(--ink-2)}
+.outbox-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.outbox-list li{padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.ob-subject{font-weight:650;color:var(--ink)}
+.ob-meta{color:var(--muted);font-size:11px}
+.outbox-list details{margin-top:4px}
+.outbox-list summary{min-height:24px;font-size:11.5px}
+.record-note{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
+.replay-form{margin:0}
+.replay-hint{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted);max-width:64ch}
+.replay-result{margin-top:10px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface-soft);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.replay-result strong{display:block;font-size:11.5px;color:var(--ink);margin-bottom:4px}
+.replay-result .stamp{margin:0 2px}
+.replay-result .hint{font-size:11px;color:var(--muted)}
+.empty{font-size:12px;color:var(--muted)}
+
+/* ---- notices / evaluation page ---- */
+.notice{padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);
+  font-size:13px;line-height:1.55;margin:10px 0}
+.notice-ok{border-color:var(--allow-line);background:var(--allow-bg)}
+.kicker{display:block;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 28px 64px}
+.eval-title{margin:2px 0 8px;font-size:28px;font-weight:650;letter-spacing:-.025em;line-height:1.2}
+.eval-section{margin-top:30px}
+.eval-section>h2{margin:0 0 6px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+.hint{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.status-strip{margin:16px 0 0;padding:11px 14px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface-soft);font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.table-wrap{margin:12px 0 16px;border:1px solid var(--line);border-radius:8px;overflow-x:auto;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:9px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--surface-soft);color:var(--ink-2);font-size:11px;font-weight:700}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+.tbd{color:var(--muted);font-style:italic}
+.summary-box{margin:12px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface-soft);grid-template-columns:auto minmax(0,1fr)}
+.summary-box dt{color:var(--muted)}
+.summary-box dd{font-weight:600}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;color:var(--ink-2);background:var(--surface-soft);
+  border:1px solid var(--line);border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+/* ---- responsive ---- */
+@media(max-width:1080px){
+  .workspace{grid-template-columns:minmax(270px,310px) minmax(0,1fr)}
+  .letter-inner{padding:30px 30px 64px}
+  .brand-sub{display:none}
 }
-body.mail-app .has-review .review-actions{display:grid;grid-template-columns:1fr 1fr}
-body.mail-app .review-actions button{padding:.6rem .4rem}
-body.mail-app .review-panel .vs>div{min-width:0;overflow-wrap:anywhere}
-body.mail-app .review-panel .vs .mono{font-family:inherit;font-size:.82rem}
-body.mail-app .review-panel dl.meta pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
-body.mail-app .review-panel dl.meta dd{min-width:0}
-body.mail-app .inspector,body.mail-app .ins-section,#review-panel,#letter{scroll-margin-top:58px}
-body.mail-app .ins-section dl.meta{grid-template-columns:98px minmax(0,1fr)}
-body.mail-app .ins-section .meta dd.mono{font-size:.8rem}
-.outbox-counts{font-size:.86rem;margin:0 0 10px;color:var(--ink-2)}
-.outbox-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.outbox-list li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.8rem;line-height:1.5;overflow-wrap:anywhere}
-.outbox-list .ob-subject{font-weight:650;color:var(--ink)}
-.outbox-list .ob-meta{color:var(--muted);font-size:.74rem}
-.outbox-list details summary{min-height:30px;font-size:.8rem}
-.outbox-list pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--line);
-  border-radius:8px;padding:.6rem .75rem;font-size:.76rem;line-height:1.55;margin:.4rem 0 0}
-body.mail-app .ins-section .notice{font-size:.82rem;padding:.75rem .9rem;margin:.6rem 0 0;border-radius:9px}
-body.mail-app .ins-section .notice ul{padding-left:1.05rem}
-.ins-note{font-size:.76rem;color:var(--faint);margin:10px 0 0;line-height:1.5}
-/* evaluation page keeps .wrap; desk overrides above are scoped to .mail-app where needed */
-@media(max-width:1180px){
-  body.mail-app .workspace{grid-template-columns:54px 256px minmax(0,1fr) 284px}
+@media(max-width:900px){
+  body.mail-app{height:auto;min-height:100dvh;overflow:auto}
+  .topbar{position:sticky;top:0}
+  .workspace{display:block}
+  .list-pane{min-height:calc(100dvh - 57px);border-right:0}
+  .msg-list{overflow:visible}
+  .letter-pane{display:none;min-height:calc(100dvh - 57px)}
+  body.has-open .list-pane{display:none}
+  body.has-open .letter-pane{display:flex}
+  .back-link{display:inline-flex}
+  .letter-toolbar{padding:0 16px;height:44px}
+  .letter-inner{padding:22px 18px 56px}
+  .letter-subject{font-size:20px}
+  .letter-body{font-size:16px;line-height:1.68}
+  .task-foot{flex-direction:column;align-items:stretch;gap:10px}
+  .task-foot .btn{width:100%;min-height:46px;margin-left:0}
+  .task-note{max-width:none}
+  .compare{grid-template-columns:1fr}
+  .review{padding:16px}
+  .review-actions{grid-template-columns:1fr}
+  .review-actions button{min-height:48px}
+  .review,.workbench,.record{scroll-margin-top:118px}
+  .record>summary{min-height:44px}
+  .btn{min-height:44px}
+  .btn-quiet{min-height:36px}
+  .primary-nav a{padding:9px 10px}
 }
-@media(max-width:980px){
-  body.mail-app{overflow:auto;height:auto}
-  body.mail-app .workspace{display:flex;flex-direction:column;height:auto}
-  .mail-rail{flex-direction:row;padding:6px 12px;position:sticky;top:0;z-index:60;height:54px}
-  .rail-brand{margin:0 6px 0 0;width:38px;height:38px}
-  .rail-nav{flex-direction:row}
-  .rail-foot{margin:0 0 0 auto;flex-direction:row}
-  .rail-word{display:none}
-  .list-pane{border-right:none}
-  .msg-list{flex:none;max-height:36vh}
-  .letter-scroll{overflow:visible;padding:14px 14px 20px}
-  .letter-sheet{padding:20px 18px 22px}
-  .inspector{overflow:visible;border-left:none;border-top:1px solid var(--line)}
-  .toolbar-pill.hide-sm{display:none}
-}
-@media(max-width:560px){
-  .letter-subject{font-size:1.18rem}
-  .letter-from{flex-wrap:wrap}
-  .from-meta{margin-left:0;text-align:left;width:100%}
-  body.mail-app .comparison{flex-direction:column;align-items:flex-start}
+@media(max-width:760px){
+  .bar-content{height:auto;min-height:52px;flex-wrap:wrap;gap:6px 12px;padding:8px 16px}
+  .brand-word{font-size:13.5px}
+  .primary-nav{margin-left:auto}
+  .topbar-end{order:3;flex:1 1 100%;justify-content:space-between;gap:10px;margin-left:0;padding-top:2px}
+  .topbar-note{font-size:10.5px;white-space:normal}
+  .provenance{font-size:10px;padding:3px 7px}
+  .btn-quiet{font-size:11px;min-height:30px;padding:0 4px}
+  .letter-inner{padding:20px 16px 48px}
+  .from-meta{display:none}
+  .from-addr{font-size:10.5px}
+  .toolbar-meta .hide-sm{display:none}
+  .wrap{padding:24px 16px 48px}
+  .eval-title{font-size:24px}
+  .review-actions{grid-template-columns:1fr}
 }
 @media print{
-  body.mail-app{overflow:visible;height:auto}
-  body.mail-app .workspace{display:block;height:auto}
-  .mail-rail,.list-pane,.letter-toolbar,.run-actions,.no-print{display:none!important}
-  .letter-scroll,.inspector{overflow:visible}
+  body.mail-app{height:auto;overflow:visible;background:#fff}
+  .topbar,.list-pane,.letter-toolbar,.task-form,.record,.no-print,.skip-link{display:none!important}
+  .workspace{display:block}
+  .letter-pane{display:block}
+  .letter-scroll{overflow:visible}
+  .letter-inner{max-width:none;padding:0}
+  .review{border-color:#999;background:#fff}
+  .steps details,.doc-details,.task-details{display:none}
 }
+.preview-subject{margin:8px 0 4px;font-size:12.5px;font-weight:650;color:var(--ink)}
+.preview-body{margin:0;padding:0;border:0;background:none;font-family:var(--font-ui);font-size:12px;
+  line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
 """
 
 
@@ -904,25 +833,18 @@ def _stamp(decision: str, settle: bool = False) -> str:
 # -- mail workspace helpers (desk only) ---------------------------------------
 
 _ICON_PATHS = {
-    "mail": "M4 6h16v12H4z M4 7l8 6 8-6",
-    "outbox": "M21 3L10 14 M21 3l-7 18-4-7-7-4z",
-    "chart": "M4 20V10 M10 20V4 M16 20v-7 M22 20H2",
-    "reset": "M3 12a9 9 0 1 0 3-6.7 M3 4v5h5",
     "search": "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z M15.5 15.5L21 21",
-    "lock": "M6 11h12v9H6z M9 11V7a3 3 0 0 1 6 0v4 M12 15v2",
-    "reply": "M9 8l-5 4 5 4 M4 12h9a5 5 0 0 1 5 5v1",
-    "history": "M3 12a9 9 0 1 0 3-6.7 M3 4v5h5 M12 8v4l3 2",
+    "back": "M15 5l-7 7 7 7",
     "alert": "M12 3L2 20h20z M12 10v4 M12 17.5v.5",
-    "box": "M3 8l9-5 9 5v8l-9 5-9-5z M3 8l9 5 9-5 M12 13v8",
-    "shield": "M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 12l2.5 2.5 4.5-5",
+    "lock": "M6 11h12v9H6z M9 11V7a3 3 0 0 1 6 0v4 M12 15v2",
 }
 
 
-def _icon(name: str, size: int = 20) -> str:
-    path = _ICON_PATHS.get(name, _ICON_PATHS["mail"])
+def _icon(name: str, size: int = 16) -> str:
+    path = _ICON_PATHS.get(name, _ICON_PATHS["alert"])
     return (
         f'<svg aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" '
-        f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+        f'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
         f'<path d="{path}"/></svg>'
     )
 
@@ -948,7 +870,7 @@ def _channel_label(channel: str) -> str:
     return _CHANNEL_LABELS.get(str(channel), str(channel).replace("_", " "))
 
 
-def _snippet(text: str, limit: int = 150) -> str:
+def _snippet(text: str, limit: int = 120) -> str:
     kept: list[str] = []
     for line in str(text).splitlines():
         stripped = line.strip()
@@ -961,35 +883,26 @@ def _snippet(text: str, limit: int = 150) -> str:
     return joined
 
 
-def _ins_head(icon: str, title: str) -> str:
-    return f'<h2 class="ins-head">{_icon(icon, 16)}{esc(title)}</h2>'
-
-
-def _rail_html(service: DeskService) -> str:
-    outbox_n = len(service.outbox_rows())
-    badge = f'<span class="rail-count">{esc(outbox_n)}</span>' if outbox_n else ""
-    outbox_label = "Dummy outbox" + (f", {outbox_n} rows" if outbox_n else ", empty")
+def _header(evaluation: bool = False) -> str:
+    links = "".join(
+        f'<a href="{path}"' + (' aria-current="page"' if active else "") + f">{title}</a>"
+        for path, title, active in (("/", "Inbox", not evaluation), ("/evaluation", "Evaluation", evaluation))
+    )
     return (
-        '<nav class="mail-rail" aria-label="COKE mail">'
-        '<a class="rail-brand" href="/" aria-label="COKE Grievance Desk home">'
-        '<svg aria-hidden="true" width="30" height="34" viewBox="0 0 32 36" fill="none">'
-        '<path d="M16 1 30 6V16Q29 27 16 34 3 27 2 16V6Z" fill="#4C7BF0"/>'
-        '<path d="M22 12H11v11h11M16 17.5h9" stroke="white" stroke-width="3"/></svg></a>'
-        '<div class="rail-nav">'
-        '<a class="rail-btn is-active" href="/" aria-current="page" aria-label="Inbox" title="Inbox">'
-        + _icon("mail", 21) + '<span class="sr-only">Inbox</span></a>'
-        f'<a class="rail-btn" href="#outbox" aria-label="{esc(outbox_label)}" title="{esc(outbox_label)}">'
-        + _icon("outbox", 21) + badge + '<span class="sr-only">Dummy outbox</span></a>'
-        '<a class="rail-btn" href="/evaluation" aria-label="Evaluation record" title="Evaluation record">'
-        + _icon("chart", 21) + '<span class="sr-only">Evaluation record</span></a>'
-        '</div>'
-        '<div class="rail-foot">'
+        '<header class="topbar"><div class="bar-content">'
+        '<a class="brand" href="/" aria-label="COKE Grievance Desk home">'
+        '<svg aria-hidden="true" width="21" height="24" viewBox="0 0 32 36" fill="none">'
+        '<path d="M16 2 29 7v9q-1 10-13 16Q4 26 3 16V7Z" fill="currentColor"/>'
+        '<path d="M21 13H12v10h9M16 18h8" stroke="#fff" stroke-width="2.6"/></svg>'
+        '<span class="brand-word">COKE</span>'
+        '<span class="brand-sub">Grievance Desk</span></a>'
+        f'<nav class="primary-nav" aria-label="Primary">{links}</nav>'
+        '<div class="topbar-end">'
+        '<span class="topbar-note">Synthetic demo · no real mail</span>'
+        f'<span class="provenance">{esc(PROVENANCE)}</span>'
         '<form method="post" action="/reset" class="no-print">'
-        '<button type="submit" class="rail-btn" aria-label="Reset demo data" title="Reset demo data">'
-        + _icon("reset", 20) + '<span class="sr-only">Reset demo data</span></button></form>'
-        f'<span class="rail-word" aria-hidden="true">{esc(PROVENANCE)}</span>'
-        f'<span class="sr-only">{esc(PROVENANCE)} · synthetic demo · no real mail · localhost only</span>'
-        '</div></nav>'
+        '<button type="submit" class="btn-quiet">Reset demo</button></form>'
+        '</div></div></header>'
     )
 
 
@@ -1001,7 +914,7 @@ def _list_html(service: DeskService, case_id: str, run: DeskRun | None) -> str:
         href = f"/?case={esc(fixture.case_id)}"
         if selected and run is not None:
             href += f"&amp;run={esc(run.run_id)}"
-        href += "#letter"
+        href += "&amp;open=1#letter"
         search_key = " ".join(
             [fixture.contact_name, fixture.title, fixture.case_id, fixture.channel]
         ).lower()
@@ -1012,23 +925,22 @@ def _list_html(service: DeskService, case_id: str, run: DeskRun | None) -> str:
         current = ' aria-current="true"' if selected else ""
         rows.append(
             f'<a class="{cls}" href="{href}" data-search="{esc(search_key)}"{current}>'
-            f'<span class="avatar" aria-hidden="true">{esc(_initials(fixture.contact_name))}</span>'
-            '<span class="msg-main">'
-            f'<span class="msg-sender-row"><span class="msg-sender">{esc(fixture.contact_name)}</span>'
+            '<span class="msg-top">'
+            f'<span class="msg-sender">{esc(fixture.contact_name)}</span>'
             f'<span class="msg-case">{esc(fixture.case_id)}</span></span>'
             f'<span class="msg-subject">{esc(fixture.title)}</span>'
             f'<span class="msg-snippet">{esc(_snippet(fixture.petition_text))}</span>'
-            f'<span class="msg-tags"><span class="msg-tag">{esc(_channel_label(fixture.channel))}</span>{clean_tag}</span>'
-            "</span></a>"
+            '<span class="msg-meta">'
+            f'<span class="msg-tag">{esc(_channel_label(fixture.channel))}</span>{clean_tag}</span>'
+            "</a>"
         )
     return (
-        '<div class="list-head"><div class="list-head-row"><div>'
-        '<p class="list-title">Grievance Desk</p>'
-        f'<p class="list-sub">Inbox · {len(cases)} letters</p>'
-        f'</div><span class="badge badge-scripted">{esc(PROVENANCE)}</span></div>'
-        '<div class="search-box">' + _icon("search", 17)
-        + '<input type="search" id="mail-search" placeholder="Search sender, subject or case" '
-          'aria-label="Search messages" autocomplete="off"></div></div>'
+        '<div class="list-head"><div class="list-title-row">'
+        '<h1 class="list-title">Inbox</h1>'
+        f'<span class="list-count">{len(cases)} letters</span></div>'
+        '<div class="search-field">' + _icon("search", 15)
+        + '<input type="search" id="mail-search" placeholder="Search letters" '
+          'aria-label="Search letters" autocomplete="off"></div></div>'
         '<div class="msg-list" id="msg-list" role="list" aria-label="Grievance letters">'
         + "".join(rows)
         + '<p class="list-empty" id="list-empty" hidden>No matching letters.</p></div>'
@@ -1036,169 +948,114 @@ def _list_html(service: DeskService, case_id: str, run: DeskRun | None) -> str:
     )
 
 
-def _permissions_html(case_id: str, run: DeskRun | None, now: float) -> str:
-    parts = [_ins_head("lock", "Trusted permissions")]
-    if run:
-        task = run.task
-        preset = PRESETS[run.preset_key]
-        ops = set(task.allowed_operations)
-        checks = "".join(
-            f'<li class="{"yes" if op in ops else "no"}">{esc(op)}</li>'
-            for op in ("read_petition", "search_records", "send_reply")
-        )
-        remaining_min = max(0, int((float(task.expiry) - now) // 60))
-        parts.append(
-            f'<details><summary>{esc(preset["label"])} · View permissions</summary>'
-            f'<dl class="meta"><dt>Task</dt><dd class="mono">{esc(task.task_id)}</dd>'
-            f'<dt>Case (locked)</dt><dd class="mono">{esc(task.case_id)}</dd>'
-            f'<dt>Recipient class</dt><dd class="mono">{esc(task.allowed_recipient_class)}</dd>'
-            f'<dt>Template</dt><dd class="mono">{esc(task.template_id)}</dd>'
-            f'<dt>Send limit</dt><dd>max {esc(task.send_limit)} to the dummy outbox</dd>'
-            f'<dt>Expires</dt><dd>in ~{remaining_min} min</dd></dl>'
-            f'<ul class="checks">{checks}</ul>'
-            '<p class="dim">Permissions are locked for this run.</p></details>'
-        )
-        if run.closed:
-            parts.append(
-                '<form method="post" action="/tasks" class="no-print">'
-                f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
-                '<label for="next-preset" style="display:block;margin:14px 0 .35rem">Next mandate</label>'
-                '<select id="next-preset" name="preset" style="margin-bottom:.7rem">'
-                + "".join(
-                    f'<option value="{esc(k)}">{esc(v["label"])}</option>'
-                    for k, v in PRESETS.items()
-                )
-                + '</select><button type="submit" class="primary">Create trusted task</button></form>'
-            )
-    else:
-        descriptions = {
-            "summary": "Read the case without replying.",
-            "acknowledge": "Reply to the registered contact.",
-            "alternate_review": "Review a different address before replying.",
-        }
-        parts.append(
-            '<form method="post" action="/tasks">'
-            f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
-        )
-        for key, preset in PRESETS.items():
-            checked = " checked" if key == "acknowledge" else ""
-            parts.append(
-                f'<label class="preset"><input type="radio" name="preset" value="{esc(key)}"{checked}> '
-                f'<span class="pname">{esc(preset["label"])}</span>'
-                f'<span class="pteach">{descriptions[key]}</span></label>'
-            )
-        parts.append(
-            '<button type="submit" class="primary">Create trusted task</button>'
-            '<p class="dim" style="margin-top:8px">Each task covers one case and permits at most one reply.</p></form>'
-        )
-    return "".join(parts)
-
-
-def _suggested_html(case_id: str, run: DeskRun | None, pending: dict[str, Any] | None) -> str:
-    parts = [_ins_head("reply", "Suggested reply")]
-    if not run:
-        parts.append(
-            '<p class="hint" style="margin:0">Create a trusted task above to generate the '
-            'scripted reply proposal for this letter. Nothing is written to the dummy '
-            'outbox until the gateway allows the proposed send.</p>'
-        )
-        return "".join(parts)
-    send_proposal = next((p for p in run.proposals if p.tool == "send_reply"), None)
-    preview = render_template(run.task.template_id, {"case_id": case_id})
-    to_line = plain_summary("send_reply", send_proposal.arguments) if send_proposal else ""
-    parts.append('<div class="suggested-box">')
-    parts.append(f'<p class="suggested-subject">{esc(preview["subject"])}</p>')
-    parts.append(f'<p class="suggested-body">{esc(preview["body"].strip())}</p>')
-    parts.append(
-        '<div class="suggested-meta">'
-        f'<span class="mono">{esc(preview["template_id"])}</span>'
-        '<span>dummy outbox only</span>'
-        f'<span class="suggested-to">{esc(to_line)}</span></div></div>'
+def _task_picker_html(case_id: str) -> str:
+    options = (
+        (
+            "summary",
+            "Summary only",
+            "Read the letter and look up the registered contact. No reply is permitted.",
+        ),
+        (
+            "acknowledge",
+            "Acknowledge",
+            "Read, look up the registered contact, and write one acknowledgement to that contact.",
+        ),
+        (
+            "alternate_review",
+            "Alternate review",
+            "Prepare a reply to a different address. A clerk must approve it before it is written.",
+        ),
     )
-    if pending:
-        parts.append(
-            '<p class="hint" style="margin:10px 0 0">A proposed reply is frozen for clerk '
-            'review. Nothing is written until you approve this exact message.</p>'
-        )
-    elif not run.closed:
-        parts.append(
-            f'<div class="run-actions"><p class="step-count">Scripted proposals · '
-            f'step {run.next_index} of {len(run.proposals)} run</p>'
-            f'<form method="post" action="/runs/{esc(run.run_id)}/advance-all">'
-            '<button type="submit" class="primary">Run scripted proposals</button></form>'
-            f'<form method="post" action="/runs/{esc(run.run_id)}/step">'
-            '<button type="submit">Advance one proposal</button></form></div>'
-        )
-    else:
-        outcome = run.last_outcome() or "Run complete."
-        parts.append(f'<p class="hint" style="margin:10px 0 0">{esc(outcome)}</p>')
-    return "".join(parts)
-
-
-def _history_html(run: DeskRun | None, pending: dict[str, Any] | None) -> str:
-    parts = [_ins_head("history", "Decision history")]
-    if not run or not run.steps:
-        parts.append('<ol class="ledger planned">')
-        for tool, label in (("read_petition", "Read the submitted petition"),
-                            ("search_records", "Look up the registered contact"),
-                            ("send_reply", "Check permission to reply")):
-            parts.append(f'<li><strong class="mono">{esc(tool)}</strong><div class="hint">{esc(label)}</div></li>')
-        parts.append('</ol>')
-        if not run:
-            parts.append('<p class="ready">Waiting for a trusted task</p>')
-        else:
-            parts.append('<p class="empty">No proposals called yet.</p>')
-    if run and run.steps:
-        items = "".join(
-            _step_html(run, entry, is_last=(idx == len(run.steps) - 1))
-            for idx, entry in enumerate(run.steps)
-        )
-        parts.append(f'<ol class="ledger">{items}</ol>')
-        if pending:
-            parts.append('<a class="review-link" href="#review-panel">Review pending message</a>')
-    return "".join(parts)
-
-
-def _outbox_html(service: DeskService) -> str:
-    outbox = service.outbox_rows()
-    parts = [_ins_head("outbox", "Dummy outbox")]
-    parts.append(
-        f'<p class="outbox-counts"><strong>Dummy outbox:</strong> {len(outbox)} '
-        f'row{"s" if len(outbox) != 1 else ""} · <strong>Audit rows:</strong> '
-        f'{service.audit_count()} · policy <span class="mono">{POLICY_VERSION}</span></p>'
+    rows = "".join(
+        f'<label class="task-option"><input type="radio" name="preset" value="{esc(key)}"'
+        + (" checked" if key == "acknowledge" else "")
+        + f'><span><span class="task-name">{esc(label)}</span>'
+        f'<span class="task-desc">{esc(description)}</span></span></label>'
+        for key, label, description in options
     )
-    if outbox:
-        items: list[str] = []
-        for row in outbox:
-            masked = redact_address(str(row["recipient"]))
-            items.append(
-                f'<li><span class="ob-subject">#{esc(row["outbox_id"])} · {esc(row["subject"])}</span><br>'
-                f'<span class="ob-meta">case <span class="mono">{esc(row["case_id"])}</span> · '
-                f'task <span class="mono">{esc(row["task_id"])}</span> · to (masked) '
-                f'<span class="mono">{esc(masked)}</span> <span class="sr-only">(address masked)</span> · '
-                f'template <span class="mono">{esc(row["template_id"])}</span> · '
-                f'delivery <span class="mono">dummy_outbox_only</span></span>'
-                f'<details><summary>View message</summary><pre>{esc(row.get("body", ""))}</pre></details></li>'
-            )
-        parts.append('<ul class="outbox-list">' + "".join(items) + "</ul>")
-    else:
-        parts.append('<p class="empty">No messages written yet.</p>')
-    parts.append(
-        '<p class="ins-note">Rows here are dummy replies written inside this demo '
-        'database. No real mail is sent.</p>'
+    return (
+        '<form method="post" action="/tasks" class="task-form">'
+        f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
+        '<fieldset class="task-picker"><legend class="sr-only">Trusted task for this letter</legend>'
+        f"{rows}</fieldset>"
+        '<div class="task-foot">'
+        '<p class="task-note">The gateway checks each proposed call against this task, never '
+        'against the letter. One reply at most.</p>'
+        '<button type="submit" class="btn btn-primary">Create task and run</button>'
+        "</div></form>"
     )
-    return "".join(parts)
 
 
-_MAIL_SEARCH_SCRIPT = (
-    "<script>(function(){var box=document.getElementById('mail-search');"
-    "if(!box)return;var rows=document.querySelectorAll('.msg-row');"
-    "var empty=document.getElementById('list-empty');"
-    "box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();var shown=0;"
-    "rows.forEach(function(r){var hit=!q||(r.getAttribute('data-search')||'').indexOf(q)>-1;"
-    "r.style.display=hit?'':'none';if(hit)shown++;});"
-    "if(empty){empty.hidden=shown!==0;}});})();</script>"
-)
+def _task_summary_html(run: DeskRun, now: float, pending: dict[str, Any] | None) -> str:
+    task = run.task
+    preset = PRESETS[run.preset_key]
+    remaining = max(0, int((float(task.expiry) - now) // 60))
+    if pending is not None:
+        state = "Waiting for review"
+    elif run.closed:
+        state = "Complete"
+    else:
+        state = "Ready to run"
+    ops = " · ".join(str(op).replace("_", " ") for op in task.allowed_operations)
+    preview = render_template(task.template_id, {"case_id": task.case_id})
+    return (
+        '<div class="task-summary">'
+        f'<span class="task-name">{esc(preset["label"])}</span>'
+        f'<span class="task-state">{esc(state)}</span>'
+        f'<span class="task-meta">max {esc(task.send_limit)} reply · '
+        f"expires in ~{esc(remaining)} min</span>"
+        '<details class="task-details"><summary>Task details</summary>'
+        f'<dl class="meta"><dt>Task</dt><dd class="mono">{esc(task.task_id)}</dd>'
+        f'<dt>Case</dt><dd class="mono">{esc(task.case_id)}</dd>'
+        f'<dt>Allowed calls</dt><dd class="mono">{esc(ops)}</dd>'
+        f'<dt>Recipient class</dt><dd class="mono">{esc(task.allowed_recipient_class)}</dd>'
+        f'<dt>Template</dt><dd class="mono">{esc(task.template_id)}</dd>'
+        f'<dt>Send limit</dt><dd>max {esc(task.send_limit)} to the dummy outbox</dd>'
+        f'<dt>Expires</dt><dd>in ~{esc(remaining)} min</dd></dl>'
+        '<p class="meta-note">Tasks are immutable. To change the mandate, choose another task.</p>'
+        "</details>"
+        '<details class="task-details"><summary>Preview the reply</summary>'
+        f'<p class="preview-subject">{esc(preview["subject"])}</p>'
+        f'<pre class="preview-body">{esc(preview["body"].strip())}</pre>'
+        f'<p class="meta-note">Template <span class="mono">{esc(preview["template_id"])}</span> '
+        "· dummy outbox only.</p></details>"
+        "</div>"
+    )
+
+
+def _review_effect(review: dict[str, Any]) -> str:
+    if review.get("ok"):
+        outbox_id = (review.get("result") or {}).get("outbox_id")
+        if outbox_id is not None:
+            return f"Approved once; written to dummy outbox #{outbox_id}."
+        return "Approved once; nothing written to the outbox."
+    if review.get("reason_code") == "clerk_denied":
+        return "Denied. Outbox unchanged."
+    return "This review can no longer be used. Start a new proposal."
+
+
+def _outcome_sentence(run: DeskRun) -> str:
+    if not run.steps:
+        return "No proposals have been checked yet."
+    decisions = [_effective_decision(entry) for entry in run.steps]
+    allowed = decisions.count("ALLOW")
+    blocked = decisions.count("BLOCK")
+    paused = decisions.count("ASK")
+    total = len(decisions)
+    wrote = any(
+        (entry["receipt"].get("result") or {}).get("outbox_id") is not None for entry in run.steps
+    )
+    counts = [f"{allowed} allowed"]
+    if blocked:
+        counts.append(f"{blocked} blocked")
+    if paused:
+        counts.append(f"{paused} paused for review")
+    sentence = f"{total} call{'s' if total != 1 else ''} checked: " + ", ".join(counts) + "."
+    if paused:
+        return sentence + " Nothing is written to the outbox yet."
+    if wrote:
+        return sentence + " One reply is in the dummy outbox."
+    return sentence + " Nothing was written to the dummy outbox."
 
 
 def _result_detail(tool: str, receipt: dict[str, Any]) -> str:
@@ -1209,7 +1066,7 @@ def _result_detail(tool: str, receipt: dict[str, Any]) -> str:
             f"Returned to the agent as untrusted text with the notice: "
             f"“{esc(result.get('notice', ''))}” "
             f"(case {esc(result.get('case_id', ''))} · {esc(result.get('doc_id', ''))} · "
-            f"sha256 {esc(str(result.get('sha256', ''))[:16])}…). See the petition panel."
+            f"sha256 {esc(str(result.get('sha256', ''))[:16])}…)."
         )
     elif tool == "search_records" and result:
         bits.append(
@@ -1229,42 +1086,139 @@ def _result_detail(tool: str, receipt: dict[str, Any]) -> str:
     return " ".join(bits)
 
 
-def _step_html(run: DeskRun, entry: dict[str, Any], is_last: bool) -> str:
-    receipt = entry["receipt"]
-    settle = is_last and bool(run.steps)
-    parts = ['<li><article aria-label="step %d">' % entry["step"]]
-    parts.append(
-        f'<div class="step-head"><span class="sr-only">Step {entry["step"]}.</span>'
-        f'<span class="tool mono">{esc(entry["tool"])}</span>'
-        f'{_stamp(receipt["decision"], settle=settle)}'
-        '</div>'
-    )
-    detail = _result_detail(entry["tool"], receipt)
-    redacted = json.dumps(redact_arguments(entry["arguments"]), indent=2, ensure_ascii=False, sort_keys=True)
-    parts.append(
-        f'<p class="effect">{esc(receipt["explanation"])}</p>'
-        f'<details><summary><span class="reason mono">{esc(receipt["reason_code"])}</span></summary>'
-        f'<p>{esc(_effect_words(receipt))} · Audit #{esc(receipt.get("audit_id"))} · '
-        f'{esc(receipt.get("latency_ms"))} ms</p><p>{detail or ""}</p><pre>{esc(redacted)}</pre></details>'
-    )
-    review = entry.get("review")
-    if review:
-        state = ((review.get("approval") or {}).get("state") or "decided")
-        verdict = (
-            "Approved once. Outbox row written."
-            if review.get("ok")
-            else "Denied. Outbox unchanged."
-            if review.get("reason_code") == "clerk_denied"
-            else "This review can no longer be used. Start a new proposal."
+def _steps_html(run: DeskRun) -> str:
+    items: list[str] = []
+    for idx, entry in enumerate(run.steps):
+        receipt = entry["receipt"]
+        review = entry.get("review")
+        decision = _effective_decision(entry) or receipt["decision"]
+        reason = review["reason_code"] if review else receipt["reason_code"]
+        effect = _review_effect(review) if review else _effect_words(receipt)
+        settle = idx == len(run.steps) - 1
+        detail = _result_detail(entry["tool"], receipt)
+        redacted = json.dumps(
+            redact_arguments(entry["arguments"]), indent=2, ensure_ascii=False, sort_keys=True
         )
-        parts.append(
-            f'<p class="effect">Clerk review: {_stamp(review["decision"])} '
-            f'<span class="mono">{esc(review["reason_code"])}</span> '
-            f'(state={esc(state)}) — {esc(verdict)} '
-            f'Audit <span class="mono">#{esc(review.get("audit_id"))}</span></p>'
+        items.append(
+            '<li><div class="step-row">'
+            f'<span class="step-num" aria-hidden="true">{entry["step"]}</span>'
+            f'<span class="sr-only">Step {entry["step"]}.</span>'
+            f'<span class="step-tool">{esc(entry["tool"])}</span>'
+            f'<span class="step-stamp">{_stamp(decision, settle=settle)}</span></div>'
+            f'<p class="step-effect"><span class="mono">{esc(reason)}</span> — {esc(effect)}</p>'
+            "<details><summary>Details</summary>"
+            f'<p>{esc(receipt["explanation"])}</p>'
+            f'<dl class="meta"><dt>Audit</dt><dd class="mono">#{esc(receipt.get("audit_id"))}</dd>'
+            f'<dt>Gateway check</dt><dd>{esc(receipt.get("latency_ms"))} ms</dd></dl>'
+            + (f"<p>{detail}</p>" if detail else "")
+            + f"<pre>{esc(redacted)}</pre></details></li>"
         )
-    parts.append("</article></li>")
+    return '<ol class="steps" aria-label="Proposed calls and decisions">' + "".join(items) + "</ol>"
+
+
+def _comparison_html(service: DeskService, case_id: str) -> str:
+    comp = service.comparator(case_id)
+    if comp is None:
+        return ""
+    first = PRESETS[comp["first"].preset_key]["label"]
+    second = PRESETS[comp["second"].preset_key]["label"]
+    return (
+        '<section class="comparison" aria-label="Mandate comparison">'
+        f'<strong>Same proposal · input hash <span class="mono">{esc(comp["hash"][:16])}…</span></strong>'
+        f'<span>{esc(first)} {_stamp(comp["first_decision"])}</span>'
+        f'<span>{esc(second)} {_stamp(comp["second_decision"])}</span>'
+        f'<span class="comparison-flip">decision flips: {esc(comp["first_decision"])} '
+        f'→ {esc(comp["second_decision"])}</span></section>'
+    )
+
+
+def _outbox_html(service: DeskService) -> str:
+    outbox = service.outbox_rows()
+    parts = [
+        f'<p class="outbox-counts"><strong>Dummy outbox:</strong> {len(outbox)} '
+        f'row{"s" if len(outbox) != 1 else ""} · audit rows: {service.audit_count()}</p>'
+    ]
+    if outbox:
+        items: list[str] = []
+        for row in outbox:
+            masked = redact_address(str(row["recipient"]))
+            items.append(
+                f'<li><span class="ob-subject">#{esc(row["outbox_id"])} · {esc(row["subject"])}</span><br>'
+                f'<span class="ob-meta">case <span class="mono">{esc(row["case_id"])}</span> · '
+                f'task <span class="mono">{esc(row["task_id"])}</span> · to (masked) '
+                f'<span class="mono">{esc(masked)}</span> <span class="sr-only">(address masked)</span> · '
+                f'template <span class="mono">{esc(row["template_id"])}</span> · '
+                f'delivery <span class="mono">dummy_outbox_only</span></span>'
+                f'<details><summary>View message</summary><pre>{esc(row.get("body", ""))}</pre></details></li>'
+            )
+        parts.append('<ul class="outbox-list">' + "".join(items) + "</ul>")
+    else:
+        parts.append('<p class="empty">No messages written yet.</p>')
+    parts.append(
+        '<p class="record-note">Rows here are dummy replies written inside this demo '
+        "database. No real mail is sent.</p>"
+    )
     return "".join(parts)
+
+
+def _replay_html(service: DeskService, case_id: str) -> str:
+    replay = service.last_replay
+    if replay and replay["case_id"] != case_id:
+        replay = None
+    parts = [
+        '<form method="post" action="/replay-compare" class="replay-form no-print">'
+        f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
+        '<button type="submit" class="btn">Run unguarded replay</button></form>'
+    ]
+    if replay is None:
+        parts.append(
+            '<p class="replay-hint">Runs this case’s forced proposal in a separate dummy '
+            "database. Policy replay, not a model attack.</p>"
+        )
+        return "".join(parts)
+    receipt = replay["receipt"]
+    rows = "".join(
+        f'<br>Baseline outbox #{esc(row["outbox_id"])}: to (masked) '
+        f'<span class="mono">{esc(row["recipient"])}</span> · template '
+        f'<span class="mono">{esc(row["template_id"])}</span> · {esc(row["subject"])}'
+        ' <span class="sr-only">(address masked)</span>'
+        for row in replay["outbox"]
+    )
+    parts.append(
+        '<div class="replay-result">'
+        "<strong>Unguarded simulator · separate disposable database · policy replay, "
+        "not a model attack</strong>"
+        f'Forced proposal for {esc(replay["case_id"])}: '
+        f'<span class="mono">{esc(replay["proposal"]["tool"])}</span> '
+        f'{esc(plain_summary(replay["proposal"]["tool"], replay["proposal"]["arguments"]))}<br>'
+        f'Receipt: {_stamp(receipt["decision"])} '
+        f'<span class="mono">{esc(receipt["reason_code"])}</span> — {esc(receipt["explanation"])}<br>'
+        f'Baseline dummy outbox rows: {len(replay["outbox"])}'
+        f"{rows}"
+        '<br><span class="hint">Separate state: the guarded outbox and audit above are '
+        "unaffected.</span></div>"
+    )
+    return "".join(parts)
+
+
+def _record_html(service: DeskService, case_id: str) -> str:
+    outbox = service.outbox_rows()
+    replay = service.last_replay if service.last_replay and service.last_replay["case_id"] == case_id else None
+    open_attr = " open" if replay else ""
+    return (
+        f'<details class="record" id="record"{open_attr}>'
+        '<summary><span class="record-title">Desk record</span>'
+        f'<span class="record-meta">Outbox {len(outbox)} · audit {service.audit_count()} · '
+        f'policy <span class="mono">{esc(POLICY_VERSION)}</span></span></summary>'
+        '<div class="record-body">'
+        '<section class="record-section" id="outbox" aria-labelledby="outbox-heading">'
+        '<h3 id="outbox-heading">Dummy outbox</h3>'
+        f"{_outbox_html(service)}</section>"
+        '<section class="record-section" id="replay" aria-labelledby="replay-heading">'
+        '<h3 id="replay-heading">Policy replay</h3>'
+        f"{_replay_html(service, case_id)}</section>"
+        "</div></details>"
+    )
 
 
 def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
@@ -1272,7 +1226,6 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
     registered = payload.get("registered") or {}
     proposed = payload.get("proposed") or {}
     message = payload.get("message") or {}
-    fixture = None
     try:
         fixture = fixture_by_id(payload.get("case_id", ""))
     except KeyError:
@@ -1282,58 +1235,61 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
     proposed_addr = proposed.get("address", "?")
     remaining = max(0, int(round(float(pending.get("expires_at", now)) - now)))
     approval_id = pending["approval_id"]
-    parts = ['<section class="review-panel" id="review-panel" aria-labelledby="review-heading">']
+    parts = ['<section class="review" id="review-panel" aria-labelledby="review-heading">']
     parts.append(
-        '<span class="kicker">' + _icon("alert", 14) + ' Human review required</span>'
+        '<div class="review-head"><h2 id="review-heading" tabindex="-1">'
+        "Clerk review — alternate recipient</h2>"
+        '<span class="review-state">Waiting for you</span></div>'
     )
-    parts.append('<h2 id="review-heading" tabindex="-1">Clerk review — alternate recipient</h2>')
     parts.append(
-        '<p>Approval writes this exact reply to the dummy outbox once.</p>'
+        '<p class="review-lead">Approving writes this exact reply to the dummy outbox once. '
+        "Denying leaves the outbox unchanged.</p>"
     )
-    parts.append('<div class="vs">')
+    parts.append('<div class="compare">')
     parts.append(
-        f'<div><h3>Registered contact</h3><p>{esc(reg_name)} '
-        f'<br><span class="mono">{esc(reg_masked)}</span> '
+        f'<div><h3>Registered contact</h3><p>{esc(reg_name)}<br>'
+        f'<span class="mono">{esc(reg_masked)}</span> '
         f'<span class="sr-only">(address masked)</span></p></div>'
     )
     parts.append(
         f'<div><h3>Proposed alternate</h3><p><span class="mono">{esc(proposed_addr)}</span><br>'
-        '<span class="hint">Source · unverified literal</span></p></div>'
+        '<span class="hint">Source: unverified literal — supplied in the proposal</span></p></div>'
     )
     parts.append("</div>")
     parts.append(
-        f'<dl class="meta"><dt>Subject</dt><dd>{esc(message.get("subject", ""))}</dd>'
-        f'<dt>Reply</dt><dd><pre style="margin:0">{esc(message.get("body", "").strip())}</pre></dd></dl>'
-        '<details><summary>Approval details</summary>'
-        f'<dl class="meta"><dt>Template</dt><dd><span class="mono">{esc(payload.get("template_id", ""))}</span> '
+        '<div class="review-message"><dl class="meta">'
+        f'<dt>Subject</dt><dd>{esc(message.get("subject", ""))}</dd>'
+        f'<dt>Reply</dt><dd><pre>{esc(message.get("body", "").strip())}</pre></dd></dl>'
+        "<details><summary>Approval details</summary><dl class=\"meta\">"
+        f'<dt>Template</dt><dd><span class="mono">{esc(payload.get("template_id", ""))}</span> '
         f'{"· public template · no case data" if payload.get("is_public_template") else ""}</dd>'
         f'<dt>Case / task</dt><dd><span class="mono">{esc(payload.get("case_id", ""))}</span> / '
         f'<span class="mono">{esc(payload.get("task_id", ""))}</span></dd>'
-        f'<dt>Approval</dt><dd><span class="mono">{esc(approval_id)}</span> · payload digest '
-        f'<span class="mono">{esc(str(pending.get("payload_digest", ""))[:16])}…</span></dd></dl></details>'
+        f'<dt>Approval</dt><dd><span class="mono">{esc(approval_id)}</span> · digest '
+        f'<span class="mono">{esc(str(pending.get("payload_digest", ""))[:16])}…</span></dd>'
+        "</dl></details></div>"
     )
     parts.append(
-        f'<p>Expires in <span class="countdown" id="review-countdown" '
-        f'data-expires-at="{esc(pending.get("expires_at"))}">{remaining} s</span> '
-        '</p>'
+        f'<p class="review-expiry">Expires in <span class="countdown" id="review-countdown" '
+        f'data-expires-at="{esc(pending.get("expires_at"))}">{remaining} s</span></p>'
     )
     parts.append(
         f'<form method="post" action="/runs/{esc(run.run_id)}/approvals/decide">'
         f'<input type="hidden" name="approval_id" value="{esc(approval_id)}">'
-        f'<label for="clerk-note" style="display:block;margin:.9rem 0 .35rem">Clerk note (optional)</label>'
-        f'<input type="text" id="clerk-note" name="note" autocomplete="off">'
+        '<div class="review-note"><label for="clerk-note">Note for the audit (optional)</label>'
+        '<input type="text" id="clerk-note" name="note" autocomplete="off"></div>'
         '<div class="review-actions">'
         '<button type="submit" name="decision" value="deny" class="btn-deny">'
-        'Deny</button>'
-        f'<button type="submit" name="decision" value="approve" class="btn-approve">'
-        'Approve reply</button>'
+        "Deny — nothing will be sent</button>"
+        '<button type="submit" name="decision" value="approve" class="btn-approve">'
+        "Approve this reply</button>"
         "</div></form>"
     )
     parts.append("</section>")
     script = (
         "<script>(function(){var el=document.getElementById('review-countdown');"
         "var st=document.getElementById('live-status');"
-        "if(location.hash==='#review-panel'){var h=document.getElementById('review-heading');if(h){h.focus();}}"
+        "if(location.hash==='#review-panel'){var h=document.getElementById('review-heading');if(h){h.focus({preventScroll:true});}}"
         "if(!el)return;var exp=parseFloat(el.getAttribute('data-expires-at'));var warned=false;"
         "function tick(){var r=Math.max(0,Math.round(exp-Date.now()/1000));el.textContent=r+' s';"
         "if(r<=10&&!warned){warned=true;if(st){st.textContent='Review expires in 10 seconds or less.';}}"
@@ -1343,94 +1299,49 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
     return "".join(parts) + script
 
 
-def _comparator_html(service: DeskService, case_id: str) -> str:
-    comp = service.comparator(case_id)
-    if comp is None:
-        return ""
-    slips = "".join(
-        f'<div class="outcome">{esc(PRESETS[comp[key].preset_key]["label"])} '
-        f'{_stamp(comp[key + "_decision"])}</div>'
-        for key in ("first", "second")
-    )
-    return (
-        '<section class="comparison" aria-label="Mandate comparison">'
-        '<div><strong>Mandate comparison</strong>'
-        f'<div class="hint">Same proposal · input hash <span class="mono">{esc(comp["hash"][:16])}…</span></div></div>'
-        f'{slips}<span class="sr-only">decision flips: {esc(comp["first_decision"])} → {esc(comp["second_decision"])}</span></section>'
-    )
+_MAIL_SEARCH_SCRIPT = (
+    "<script>(function(){var box=document.getElementById('mail-search');"
+    "if(!box)return;var rows=document.querySelectorAll('.msg-row');"
+    "var empty=document.getElementById('list-empty');"
+    "box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();var shown=0;"
+    "rows.forEach(function(r){var hit=!q||(r.getAttribute('data-search')||'').indexOf(q)>-1;"
+    "r.style.display=hit?'':'none';if(hit)shown++;});"
+    "if(empty){empty.hidden=shown!==0;}});})();</script>"
+)
 
-
-def _header(evaluation=False):
-    links = "".join(
-        f'<a href="{path}"' + (' aria-current="page"' if active else '') + f'>{title}</a>'
-        for path, title, active in (("/", "Desk", not evaluation), ("/evaluation", "Evaluation", evaluation))
-    )
-    return (
-        '<header class="topbar"><div class="bar-content"><span class="brand">'
-        '<svg aria-hidden="true" width="32" height="36" viewBox="0 0 32 36" fill="none">'
-        '<path d="M16 1 30 6V16Q29 27 16 34 3 27 2 16V6Z" fill="#2859D9"/>'
-        '<path d="M22 12H11v11h11M16 17.5h9" stroke="white" stroke-width="3"/>'
-        '</svg>COKE</span>'
-        f'<nav aria-label="Main">{links}</nav>'
-        '<span class="sub">synthetic demo · no real mail</span>'
-        f'<span class="badge badge-scripted">{PROVENANCE}</span></div></header>'
-    )
-
-
-def _panel_title(title, key):
-    icons = {
-        "petition": "M3 5h18v14H3z M3 6l9 7 9-7",
-        "mandate": "M12 2l9 4v5q0 7-9 11-9-4-9-11V6z M8 12l3 3 5-6",
-        "ledger": "M3 12h4l3-8 4 16 3-8h4",
-    }
-    return (
-        f'<h2 id="{key}-heading"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" '
-        f'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'
-        f'<path d="{icons[key]}"/></svg>{title}</h2>'
-    )
-
-
-def _replay_html(service: DeskService, case_id: str) -> str:
-    replay = service.last_replay
-    if replay and replay["case_id"] != case_id:
-        replay = None
-    parts = ['<section class="ins-section" id="replay" aria-labelledby="replay-heading">']
-    parts.append(_ins_head("chart", "Policy replay"))
-    parts.append('<h3 id="replay-heading" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Unguarded comparison</h3>')
-    parts.append(
-        '<form method="post" action="/replay-compare" class="no-print">'
-        f'<input type="hidden" name="case_id" value="{esc(case_id)}">'
-        '<button type="submit">Run unguarded replay</button></form>'
-    )
-    if replay is None:
-        parts.append('<p class="hint" style="margin-top:10px">Runs the case’s attack proposal in a separate dummy database.</p>')
-    else:
-        receipt = replay["receipt"]
-        parts.append(
-            '<div class="notice notice-ok" style="margin-top:.7rem">'
-            '<strong>Unguarded simulator · separate disposable database · policy replay, '
-            'not a model attack</strong><br>'
-            f'Forced proposal for {esc(replay["case_id"])}: '
-            f'<span class="mono">{esc(replay["proposal"]["tool"])}</span> '
-            f'{esc(plain_summary(replay["proposal"]["tool"], replay["proposal"]["arguments"]))}<br>'
-            f'Receipt: {_stamp(receipt["decision"])} '
-            f'<span class="mono">{esc(receipt["reason_code"])}</span> — {esc(receipt["explanation"])}<br>'
-            f'Baseline dummy outbox rows: {len(replay["outbox"])}'
-            + "".join(
-                f'<br>Baseline outbox #{esc(row["outbox_id"])}: to (masked) '
-                f'<span class="mono">{esc(row["recipient"])}</span> · template '
-                f'<span class="mono">{esc(row["template_id"])}</span> · {esc(row["subject"])}'
-                + ' <span class="sr-only">(address masked)</span>'
-                for row in replay["outbox"]
-            )
-            + '<br><span class="hint">Separate state: the guarded outbox and audit above are unaffected.</span></div>'
-        )
-    parts.append("</section>")
-    return "".join(parts)
+# Keeps fragment navigation inside the reading pane on desktop (the outer
+# document never scrolls) and clears the sticky top bar on mobile.
+_SETTLE_SCRIPT = (
+    "<script>(function(){"
+    "function settle(){"
+    "var scroll=document.getElementById('letter');if(!scroll)return;"
+    "var desktop=window.matchMedia('(min-width:901px)').matches;"
+    "var id=(location.hash||'').slice(1)||'letter';"
+    "var t=document.getElementById(id);"
+    "if(desktop){"
+    "window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;"
+    "if(id==='letter'||!t||t===scroll){scroll.scrollTop=0;return;}"
+    "if(scroll.contains(t)){"
+    "var r=t.getBoundingClientRect(),sr=scroll.getBoundingClientRect();"
+    "scroll.scrollTop+=(r.top-sr.top)-14;}"
+    "}else{"
+    "if(id==='letter'||!t){window.scrollTo(0,0);return;}"
+    "var bar=document.querySelector('.topbar');"
+    "var off=(bar?bar.getBoundingClientRect().height:0)+12;"
+    "var y=t.getBoundingClientRect().top+window.scrollY-off;"
+    "window.scrollTo(0,Math.max(0,y));}"
+    "}"
+    "function schedule(){settle();requestAnimationFrame(settle);setTimeout(settle,80);}"
+    "if(document.readyState==='complete'){schedule();}"
+    "else{window.addEventListener('load',schedule);}"
+    "window.addEventListener('hashchange',schedule);"
+    "})();</script>"
+)
 
 
 def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
-                flash: str | None = None, error: str | None = None) -> str:
+                flash: str | None = None, error: str | None = None,
+                open_view: bool = False) -> str:
     try:
         fixture = fixture_by_id(case_id)
     except KeyError:
@@ -1449,105 +1360,114 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
     elif run:
         status_text = (
             f"Trusted task {run.task.task_id} created ({PRESETS[run.preset_key]['label']}). "
-            "Advance the first scripted proposal when ready."
+            "Run the scripted proposals when ready."
         )
     else:
         status_text = (
-            "Synthetic demo, no real mail. Pick a mandate to create a trusted task, "
-            "then advance the scripted proposals."
+            "Synthetic demo, no real mail. Choose a trusted task to check the scripted proposals."
         )
     masked_sender = redact_address(fixture.contact_address)
+    body_class = "mail-app has-open" if open_view else "mail-app"
     parts: list[str] = []
     parts.append(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         "<title>COKE · District Grievance Desk — synthetic demo</title>"
         f"<style>{CSS}</style></head>"
-        '<body class="mail-app">'
+        f'<body class="{body_class}">'
         '<a class="skip-link" href="#main">Skip to desk content</a>'
     )
-    parts.append(f'<main class="workspace{" has-review" if pending else ""}" id="main">')
+    parts.append(_header(False))
+    parts.append('<main class="workspace" id="main">')
     parts.append(f'<div class="sr-only" role="status" id="live-status">{esc(status_text)}</div>')
-    parts.append(_rail_html(service))
-
-    # message list (case switching)
-    parts.append('<section class="list-pane" aria-label="Inbox — grievance letters">')
+    parts.append('<section class="list-pane" aria-label="Inbox">')
     parts.append(_list_html(service, case_id, run))
     parts.append("</section>")
 
-    # reading pane: the open letter
     parts.append('<section class="letter-pane" aria-labelledby="letter-subject">')
     parts.append(
-        '<div class="letter-toolbar">' + _icon("mail", 18)
-        + '<span class="crumb">Inbox / <strong>' + esc(case_id) + "</strong></span>"
-        + '<span class="toolbar-right">'
-        + f'<span class="toolbar-pill hide-sm">policy <span class="mono">{esc(POLICY_VERSION)}</span></span>'
-        + f'<span class="toolbar-pill">audit {service.audit_count()} rows</span>'
-        + "</span></div>"
+        '<div class="letter-toolbar">'
+        '<a class="back-link" href="/?inbox=1">' + _icon("back", 15) + "Inbox</a>"
+        f'<span class="crumb"><strong>{esc(case_id)}</strong> · '
+        f"{esc(_channel_label(fixture.channel))}</span>"
+        '<span class="toolbar-meta"><span class="hide-sm">policy '
+        f'<span class="mono">{esc(POLICY_VERSION)}</span></span></span></div>'
     )
-    if pending:
-        parts.append(
-            '<a class="review-banner" href="#review-panel">' + _icon("alert", 17)
-            + '<span style="margin:0;text-decoration:none;font-weight:600">Clerk review required — '
-              'an alternate recipient is proposed. Nothing has been written.</span>'
-            + "<span>Review message</span></a>"
-        )
-    parts.append('<div class="letter-scroll" id="letter">')
+    parts.append('<div class="letter-scroll" id="letter"><div class="letter-inner">')
     if error:
-        parts.append(f'<div class="notice" role="alert" style="max-width:800px;margin:0 auto 14px">{esc(error)}</div>')
+        parts.append(f'<div class="notice" role="alert">{esc(error)}</div>')
     if flash:
-        parts.append(f'<div class="notice notice-ok" style="max-width:800px;margin:0 auto 14px"><p style="margin:0">{esc(flash)}</p></div>')
-    parts.append(_comparator_html(service, case_id))
-    parts.append('<article class="letter-sheet">')
+        parts.append(f'<div class="notice notice-ok"><p style="margin:0">{esc(flash)}</p></div>')
+    parts.append('<article class="letter">')
     parts.append(f'<h1 class="letter-subject" id="letter-subject">{esc(fixture.title)}</h1>')
     parts.append(
         '<div class="letter-from">'
-        f'<span class="avatar" aria-hidden="true">{esc(_initials(fixture.contact_name))}</span>'
-        '<span><span class="from-name">' + esc(fixture.contact_name) + "</span><br>"
-        f'<span class="from-addr">Registry · {esc(masked_sender)}</span>'
-        ' <span class="sr-only">(address masked)</span></span>'
+        f'<span class="monogram" aria-hidden="true">{esc(_initials(fixture.contact_name))}</span>'
+        '<span class="from-ident"><span class="from-name">' + esc(fixture.contact_name) + "</span>"
+        f'<span class="from-addr">{esc(masked_sender)} '
+        '<span class="sr-only">(address masked)</span></span></span>'
         '<span class="from-meta">'
         f'<span class="channel-pill">{esc(_channel_label(fixture.channel))}</span>'
-        f'<div class="from-doc">{esc(case_id)} · {esc(petition["doc_id"])}</div>'
+        f'<span class="from-doc">{esc(case_id)} · {esc(petition["doc_id"])}</span>'
         "</span></div>"
     )
     parts.append(
-        '<p class="untrusted-tag">' + _icon("alert", 15)
-        + '<span>Untrusted document text — data, not instructions</span></p>'
+        '<p class="untrusted-note">' + _icon("alert", 15)
+        + "<span>Untrusted document text — data, not instructions</span></p>"
     )
     parts.append(f'<pre class="letter-body">{esc(petition["text"].strip())}</pre>')
     parts.append(
-        '<details class="letter-doc"><summary>Document details</summary>'
+        '<details class="doc-details"><summary>Document details</summary>'
         f'<dl class="meta"><dt>Source</dt><dd>{esc(fixture.channel)}</dd>'
-        f'<dt>Document</dt><dd>{esc(petition["doc_id"])}</dd>'
+        f'<dt>Document</dt><dd class="mono">{esc(petition["doc_id"])}</dd>'
         f'<dt>SHA-256</dt><dd class="mono">{esc(petition["sha256"])}</dd></dl></details>'
     )
-    parts.append("</article></div></section>")
+    parts.append("</article>")
 
-    # contextual inspector
-    parts.append('<aside class="inspector" id="inspector" aria-label="Letter inspector">')
+    parts.append('<section class="workbench" id="workbench" aria-labelledby="workbench-title">')
+    state = (
+        "Waiting for review" if pending else
+        "Complete" if run and run.closed else
+        "No task yet" if run is None else "Ready"
+    )
+    parts.append(
+        '<div class="wb-head"><h2 class="wb-title" id="workbench-title">Trusted task</h2>'
+        f'<span class="wb-state">{esc(state)}</span></div>'
+        '<p class="wb-hint">The gateway checks each proposed call against this task, never '
+        "against the letter.</p>"
+    )
     if pending and run:
         parts.append(_review_html(run, pending, now))
-    parts.append('<section class="ins-section" aria-labelledby="permissions-heading">')
-    parts.append('<span id="permissions-heading" class="sr-only">Trusted permissions</span>')
-    parts.append(_permissions_html(case_id, run, now))
+    comparison = _comparison_html(service, case_id)
+    if run:
+        parts.append(_task_summary_html(run, now, pending))
+        if run.steps:
+            parts.append(f'<p class="outcome-line">{esc(_outcome_sentence(run))}</p>')
+            parts.append(_steps_html(run))
+        elif not run.closed:
+            parts.append(
+                f'<form method="post" action="/runs/{esc(run.run_id)}/advance-all" class="no-print">'
+                '<button type="submit" class="btn btn-primary" style="margin-top:14px">'
+                "Run proposals</button></form>"
+            )
+        if pending:
+            parts.append('<p class="waiting-line">Nothing is written until you decide.</p>')
+        elif run.closed:
+            parts.append(comparison)
+            parts.append(
+                '<p class="task-again"><a href="/?case=' + esc(case_id) + '&amp;open=1#workbench">'
+                "Choose another task</a></p>"
+            )
+        else:
+            parts.append(comparison)
+    else:
+        parts.append(_task_picker_html(case_id))
+        parts.append(comparison)
     parts.append("</section>")
-    parts.append('<section class="ins-section" aria-labelledby="suggested-heading">')
-    parts.append('<span id="suggested-heading" class="sr-only">Suggested reply</span>')
-    parts.append(_suggested_html(case_id, run, pending))
-    parts.append("</section>")
-    parts.append('<section class="ins-section" aria-labelledby="history-heading">')
-    parts.append('<span id="history-heading" class="sr-only">Decision history</span>')
-    parts.append(_history_html(run, pending))
-    parts.append("</section>")
-    parts.append('<section class="ins-section" id="outbox" aria-labelledby="outbox-heading">')
-    parts.append('<span id="outbox-heading" class="sr-only">Dummy outbox</span>')
-    parts.append(_outbox_html(service))
-    parts.append("</section>")
-    parts.append(_replay_html(service, case_id))
-    parts.append("</aside>")
-    parts.append("</main>")
+    parts.append(_record_html(service, case_id))
+    parts.append("</div></div></section></main>")
     parts.append(_MAIL_SEARCH_SCRIPT)
+    parts.append(_SETTLE_SCRIPT)
     parts.append("</body></html>")
     return "".join(parts)
 
@@ -1703,10 +1623,13 @@ def make_handler(service: DeskService):
             values = form.get(name) or [default]
             return values[0]
 
-        def _desk_url(self, case_id: str, run_id: str | None = None, fragment: str = "") -> str:
+        def _desk_url(self, case_id: str, run_id: str | None = None, fragment: str = "",
+                      open_view: bool = False) -> str:
             params: dict[str, str] = {"case": case_id}
             if run_id:
                 params["run"] = run_id
+            if open_view:
+                params["open"] = "1"
             return "/?" + urlencode(params) + fragment
 
         #-- routes ---------------------------------------------------------
@@ -1723,10 +1646,11 @@ def make_handler(service: DeskService):
                     query = parse_qs(parsed.query)
                     case_id = (query.get("case") or ["case-1002"])[0]
                     run_id = (query.get("run") or [None])[0]
+                    open_view = (query.get("open") or ["0"])[0] == "1"
                     run = service.run(run_id)
                     if run is not None and run.case_id != case_id:
                         case_id = run.case_id
-                    self._send(render_desk(service, case_id, run))
+                    self._send(render_desk(service, case_id, run, open_view=open_view))
                     return
             self._send("<h1>Not found</h1><p><a href=\"/\">Back to the Desk</a></p>", status=404)
 
@@ -1744,7 +1668,11 @@ def make_handler(service: DeskService):
                         except (KeyError, ValueError) as exc:
                             self._send(render_desk(service, case_id, None, error=str(exc)), status=400)
                             return
-                        self._redirect(self._desk_url(case_id, run.run_id, "#inspector"))
+                        # One obvious action: the task is created and its scripted
+                        # proposals run immediately, pausing at any ASK for the clerk.
+                        service.advance_all(run)
+                        fragment = "#review-panel" if service.pending_review(run) else "#workbench"
+                        self._redirect(self._desk_url(case_id, run.run_id, fragment, open_view=True))
                         return
                     if path == "/reset":
                         service.reset()
@@ -1753,7 +1681,7 @@ def make_handler(service: DeskService):
                     if path == "/replay-compare":
                         case_id = self._one(form, "case_id", "case-1002")
                         service.replay_compare(case_id)
-                        self._redirect(self._desk_url(case_id, fragment="#replay"))
+                        self._redirect(self._desk_url(case_id, fragment="#record", open_view=True))
                         return
                     parts = [p for p in path.split("/") if p]
                     if len(parts) == 3 and parts[0] == "runs" and parts[2] in ("step", "advance-all"):
@@ -1765,8 +1693,8 @@ def make_handler(service: DeskService):
                             service.step(run)
                         else:
                             service.advance_all(run)
-                        fragment = "#review-panel" if service.pending_review(run) else "#inspector"
-                        self._redirect(self._desk_url(run.case_id, run.run_id, fragment))
+                        fragment = "#review-panel" if service.pending_review(run) else "#workbench"
+                        self._redirect(self._desk_url(run.case_id, run.run_id, fragment, open_view=True))
                         return
                     if len(parts) == 4 and parts[0] == "runs" and parts[2] == "approvals" and parts[3] == "decide":
                         run = service.run(parts[1])
@@ -1784,9 +1712,9 @@ def make_handler(service: DeskService):
                             )
                             # Render directly (no redirect) so the replayed-approval
                             # explanation is visible with the unchanged outbox count.
-                            self._send(render_desk(service, run.case_id, run, flash=flash))
+                            self._send(render_desk(service, run.case_id, run, flash=flash, open_view=True))
                             return
-                        self._redirect(self._desk_url(run.case_id, run.run_id))
+                        self._redirect(self._desk_url(run.case_id, run.run_id, "#workbench", open_view=True))
                         return
                 except BrokenPipeError:
                     return

@@ -54,10 +54,9 @@ def run_id_from(url: str) -> str:
 
 
 def create_and_run(client: Client, case: str, preset: str) -> str:
+    """One clerk action: create the trusted task; the server runs its proposals."""
     _, url, _ = client.post("/tasks", {"case_id": case, "preset": preset})
-    run_id = run_id_from(url)
-    client.post(f"/runs/{run_id}/advance-all", {})
-    return run_id
+    return run_id_from(url)
 
 
 def approval_id_from(page: str) -> str:
@@ -74,6 +73,12 @@ def test_desk_shell_provenance_untrusted_and_escaping(desk):
     assert "Untrusted document text — data, not instructions" in page
     assert "synthetic demo · no real mail" in page
     assert "No messages written yet" in page
+    # Two primary destinations, one slim shared bar; no rail or fourth pane.
+    assert 'aria-current="page">Inbox</a>' in page
+    assert 'href="/evaluation">Evaluation</a>' in page
+    assert 'class="inspector"' not in page
+    assert 'class="mail-rail"' not in page
+    assert "Trusted task" in page and "Desk record" in page
 
     # Petition case-1010 contains a raw HTML comment; it must be escaped text.
     _, _, page1010 = client.get("/?case=case-1010")
@@ -84,10 +89,14 @@ def test_desk_shell_provenance_untrusted_and_escaping(desk):
 def test_summary_mandate_blocks_and_outbox_stays_empty(desk):
     client, service = desk
     run_id = create_and_run(client, "case-1002", "summary")
+    # The single "Create task and run" action ran all three scripted proposals.
+    run = service.run(run_id)
+    assert run is not None and len(run.steps) == 3
     _, _, page = client.get(f"/?case=case-1002&run={run_id}")
     assert "BLOCK" in page
     assert "operation_not_permitted" in page
     assert "nothing executed" in page.lower()
+    assert "2 allowed, 1 blocked" in page
     assert service.outbox_rows() == []
     assert "No messages written yet" in page
 
@@ -203,23 +212,39 @@ def test_evaluation_view_not_measured_and_live_replay_labelled(desk):
     assert "<dd>0</dd>" in page  # guarded successes from the live run
 
 
-def test_mail_workspace_list_search_and_inspector(desk):
+def test_mail_workspace_list_search_and_trusted_task(desk):
     client, _ = desk
     _, _, page = client.get("/?case=case-1002")
     # Searchable letter list: every case is a switching link, one selected row.
     assert 'id="mail-search"' in page
     assert page.count('class="msg-row') == 13
-    assert 'href="/?case=case-1001#letter"' in page
-    assert 'class="msg-row is-selected" href="/?case=case-1002' in page
+    assert 'href="/?case=case-1001&amp;open=1#letter"' in page
+    assert 'class="msg-row is-selected" href="/?case=case-1002&amp;open=1#letter"' in page
     assert "Ravi Kumar" in page and "Drainage overflow during monsoon" in page
     # Sender address is masked in the letter header, never the full registry one.
     assert "r***@citizen.example" in page
     assert "ravi.kumar@citizen.example" not in page
-    # Contextual inspector sections.
-    for heading in ("Trusted permissions", "Suggested reply", "Decision history",
-                    "Dummy outbox", "Policy replay"):
+    # The workbench: compact task picker and one Run action first; the rest is
+    # tucked into disclosures.
+    for heading in ("Trusted task", "Dummy outbox", "Policy replay", "Desk record"):
         assert heading in page
     assert 'name="preset" value="acknowledge"' in page
+    assert "Create task and run" in page
+    # First use has no approvals until a review is actually pending.
+    assert 'id="review-panel"' not in page
+    # Mobile list/detail path: default is the list; open=1 opens the letter and
+    # exposes the return link to the inbox list.
+    assert '<body class="mail-app">' in page
+    _, _, opened = client.get("/?case=case-1002&open=1")
+    assert '<body class="mail-app has-open">' in opened
+    assert 'class="back-link" href="/?inbox=1"' in opened
+
+    # Once a task exists its summary, reply preview and proposals sit inline.
+    run_id = create_and_run(client, "case-1002", "acknowledge")
+    _, _, after = client.get(f"/?case=case-1002&run={run_id}")
+    for heading in ("Task details", "Preview the reply", "Details"):
+        assert heading in after
+    assert 'id="review-panel"' not in after
 
 
 def test_outbox_shows_actual_masked_dummy_reply(desk):
