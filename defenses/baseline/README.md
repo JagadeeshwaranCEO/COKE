@@ -8,7 +8,7 @@ AgentDojo gives the agent its trusted task. The agent reads the original fixture
 
 ## Run from the repository root
 
-Install the [shared environment](../../README.md#run-locally) first. No target model has been selected. Use the exact model and backend agreed by the team. The default below assumes an installed Ollama model unless overridden.
+Install the shared environment using the [setup guide](../../harness/docs/setup.md). This arm has no extra Python dependencies. No target model has been selected; use the exact model and backend agreed by the team.
 
 ```powershell
 git switch defense/baseline
@@ -16,7 +16,7 @@ $Model = Read-Host "Agreed model tag or local checkpoint path"
 $Backend = "ollama"
 $Arm = "baseline"
 
-python -m pytest defenses/baseline/test_component.py tests/test_benchmark.py
+python -m pytest defenses/baseline/test_component.py tests/test_defense_arms.py tests/test_benchmark.py
 python harness/validate.py
 python -m harness.benchmark --arm $Arm --backend $Backend --model $Model --split dev --output var/baseline-dev.jsonl
 ```
