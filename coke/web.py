@@ -467,149 +467,204 @@ def _effective_decision(send_step: dict[str, Any] | None) -> str | None:
 
 CSS = """
 :root{
-  --desk:#E7EBE6; --paper:#FFFFFF; --ink:#1A2733; --carbon:#22405F;
-  --allow:#1E6B45; --ask-ink:#7A5200; --ask-bg:#FFF6DE; --block:#A93421;
-  --rule:#C7D0C9; --carbon-ink:#EAF0F8; --carbon-dim:#B9CBE0;
+  --bg:#F3F5F7; --surface:#FFFFFF; --surface-2:#F8FAFC; --tint:#EEF2F7;
+  --ink:#17212B; --ink-2:#3E5069; --muted:#5B6B82; --faint:#8496AC;
+  --line:#E2E8F0; --line-2:#CBD5E1;
+  --navy:#1E3A5F; --navy-deep:#152B48;
+  --allow-ink:#14663F; --allow-bg:#E9F5EE; --allow-line:#B9DFCB;
+  --ask-ink:#7C4A03; --ask-bg:#FEF6DE; --ask-line:#EBD9A3;
+  --block-ink:#A5271B; --block-bg:#FDECEA; --block-line:#F3C2BB;
+  --radius:14px; --radius-sm:8px;
+  --shadow-sm:0 1px 2px rgba(23,33,43,.05),0 2px 10px rgba(23,33,43,.04);
+  --shadow-md:0 6px 24px rgba(23,33,43,.09),0 1px 3px rgba(23,33,43,.05);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--desk);color:var(--ink);
-  font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
-  font-size:16px;line-height:1.5}
-a{color:var(--carbon)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--navy);text-underline-offset:2px}
+a:hover{color:var(--navy-deep)}
 .mono{font-family:"IBM Plex Mono","Cascadia Mono",Consolas,monospace}
-.topbar{background:var(--carbon);color:var(--carbon-ink);padding:.65rem 1.25rem;
-  display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline}
-.topbar .brand{font-weight:700;letter-spacing:.02em;font-size:1.05rem}
-.topbar .sub{color:var(--carbon-dim);font-size:.9rem}
-.topbar nav{margin-left:auto;display:flex;gap:1rem;flex-wrap:wrap}
-.topbar nav a{color:var(--carbon-ink)}
-.badge{display:inline-block;border:1.5px solid currentColor;border-radius:999px;
-  padding:.05rem .6rem;font-size:.78rem;font-weight:600;letter-spacing:.04em}
-.badge-scripted{background:#FFF6DE;color:#7A5200;border-color:#7A5200}
-.wrap{max-width:1400px;margin:0 auto;padding:1rem 1.25rem 2rem}
-.job{font-size:1.15rem;max-width:62ch;margin:.4rem 0 1rem}
-.job strong{background:var(--paper);padding:.05em .3em;box-shadow:inset 0 -3px 0 var(--rule)}
-.status-strip{background:var(--paper);border:1px solid var(--rule);border-left:6px solid var(--carbon);
-  padding:.55rem .9rem;margin-bottom:1rem}
-.status-strip p{margin:0}
-.desk-grid{display:grid;gap:1rem;grid-template-columns:minmax(280px,1fr) minmax(340px,1.35fr) 330px;
-  grid-template-areas:"petition ledger mandate";align-items:start}
-.panel{background:var(--paper);border:1px solid var(--rule);padding:1rem 1.1rem}
-.panel-petition{grid-area:petition}
-.panel-ledger{grid-area:ledger}
-.panel-mandate{grid-area:mandate;background:var(--carbon);color:var(--carbon-ink);border-color:var(--carbon)}
-.panel-mandate h2{color:#fff}
-.panel-mandate .dim{color:var(--carbon-dim)}
-.panel h2{margin:.1rem 0 .5rem;font-size:1rem;letter-spacing:.08em;text-transform:uppercase}
-.panel h3{margin:1rem 0 .3rem;font-size:.95rem}
-.petition-text{font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-size:1rem;
-  white-space:pre-wrap;overflow-wrap:anywhere;border-top:2px solid var(--ink);
-  border-bottom:2px solid var(--ink);padding:.8rem .2rem;margin:.6rem 0;max-height:26rem;overflow:auto}
-.tag-untrusted{display:inline-block;background:var(--ink);color:#fff;padding:.1rem .5rem;
-  font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.meta{font-size:.85rem}
-.meta dt{font-weight:600}
-.meta dd{margin:0 0 .25rem}
-dl.meta{display:grid;grid-template-columns:auto 1fr;gap:.1rem .9rem}
-select,input[type=text]{font:inherit;min-height:44px;padding:.45rem .6rem;width:100%;
-  border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
-.panel-mandate select{border-color:#fff}
-button{font:inherit;font-weight:600;min-height:44px;padding:.55rem 1rem;cursor:pointer;
-  border:2px solid var(--ink);background:#fff;color:var(--ink)}
-button:hover{background:#EEF2EE}
-button.primary{background:var(--ink);color:#fff}
-button.primary:hover{background:var(--carbon)}
-.panel-mandate button{background:transparent;color:#fff;border-color:#fff}
-.panel-mandate button.primary{background:#fff;color:var(--carbon)}
-button:disabled{opacity:.55;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--allow);outline-offset:2px}
-.panel-mandate :focus-visible{outline-color:#FFD97A}
-.preset{display:block;border:1.5px solid var(--carbon-dim);padding:.6rem .75rem;margin:.5rem 0;cursor:pointer}
-.preset:has(input:checked){border-color:#fff;background:rgba(255,255,255,.12)}
-.preset input{width:20px;height:20px;accent-color:#FFD97A}
-.preset .pname{font-weight:700;color:#fff}
-.preset .pteach{display:block;font-size:.85rem;color:var(--carbon-dim)}
-.checks{list-style:none;margin:.4rem 0;padding:0;font-size:.92rem}
-.checks li::before{margin-right:.4rem}
-.checks .yes::before{content:"✓";color:#7FD6A4;font-weight:700}
-.checks .no::before{content:"✗";color:#FF9B8A;font-weight:700}
-.ledger{list-style:none;margin:0;padding:0;counter-reset:step}
-.ledger li{border-top:1px solid var(--rule);padding:.7rem .2rem}
-.ledger li:first-child{border-top:none}
-.step-head{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:baseline}
-.step-num{font-weight:700;color:var(--carbon)}
-.tool{font-weight:600}
-.stamp{display:inline-block;font-family:"IBM Plex Mono",Consolas,monospace;font-weight:700;
-  letter-spacing:.12em;text-transform:uppercase;border:3px double currentColor;
-  padding:.05rem .55rem;font-size:.85rem;background:#fff}
-.stamp-allow{color:var(--allow)}
-.stamp-ask{color:var(--ask-ink);background:var(--ask-bg)}
-.stamp-block{color:var(--block)}
-@keyframes stamp-settle{from{transform:scale(1.12) rotate(-1.5deg);opacity:.4}to{transform:none;opacity:1}}
-.stamp-settle{animation:stamp-settle 140ms ease-out}
-@media (prefers-reduced-motion:reduce){.stamp-settle{animation:none}html{scroll-behavior:auto}}
-.reason{font-size:.85rem}
-.effect{font-size:.9rem;margin:.15rem 0 0}
-.args-summary{font-size:.9rem;color:#3C4A57;margin:.15rem 0 0}
-details{margin-top:.4rem}
-details summary{cursor:pointer;font-size:.88rem;font-weight:600;min-height:32px}
-details pre{background:#F2F5F2;border:1px solid var(--rule);padding:.6rem;overflow:auto;
-  font-size:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.review-panel{background:var(--ask-bg);border:2px solid var(--ask-ink);padding:1rem 1.1rem;margin-top:1rem}
-.review-panel h2{margin-top:0}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.vs>div{background:#fff;border:1px solid var(--rule);padding:.7rem .9rem}
-.vs h3{margin:.1rem 0 .3rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
-.review-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1rem}
-.btn-deny{background:var(--ink);color:#fff;border-color:var(--ink);min-height:56px}
-.btn-approve{background:#fff;color:var(--allow);border-color:var(--allow);min-height:56px}
-.countdown{font-weight:700}
-.comparator{margin:1rem 0;border:2px dashed var(--carbon);background:var(--paper);padding:1rem 1.1rem}
-.comparator h2{margin:.1rem 0 .6rem;font-size:1rem;text-transform:uppercase;letter-spacing:.08em}
-.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.comp-slip{border:1px solid var(--rule);border-top:6px solid var(--carbon);padding:.7rem .9rem;background:#FBFCFB}
-.comp-slip h3{margin:.1rem 0 .3rem}
-.ribbon{margin-top:.8rem;background:var(--carbon);color:#fff;text-align:center;
-  padding:.45rem .8rem;font-weight:600}
-.ribbon .mono{font-weight:400}
-.footer-strip{margin-top:1rem;background:var(--paper);border:1px solid var(--rule);
-  padding:.8rem 1.1rem;display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center}
-.footer-strip p{margin:.2rem 0}
-table{border-collapse:collapse;width:100%;background:#fff}
-th,td{border:1px solid var(--rule);padding:.45rem .6rem;text-align:left;font-size:.92rem;vertical-align:top}
-th{background:#EEF2EE}
-.tbd{color:#5A6B7B;font-style:italic}
-.notice{background:#fff;border:1px solid var(--rule);border-left:6px solid var(--block);padding:.7rem 1rem;margin:.8rem 0}
-.notice-ok{border-left-color:var(--allow)}
-.empty{color:#5A6B7B;font-style:italic}
-.run-controls{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.9rem;align-items:center}
-.hint{font-size:.88rem;color:#46586A}
+.skip-link{position:absolute;left:1rem;top:-4rem;z-index:600;background:var(--navy);color:#fff;
+  padding:.55rem 1rem;border-radius:0 0 8px 8px;font-weight:600;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:0;color:#fff}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:.7rem 1.5rem;
+  display:flex;flex-wrap:wrap;gap:.45rem 1.1rem;align-items:center;box-shadow:0 1px 0 rgba(23,33,43,.02)}
+.topbar .brand{display:inline-flex;align-items:center;gap:.6rem;font-weight:700;letter-spacing:-.01em;font-size:1rem;color:var(--ink)}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;
+  background:var(--navy);color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.06em;flex:none}
+.topbar .sub{color:var(--muted);font-size:.88rem}
+.topbar nav{margin-left:auto;display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center}
+.topbar nav a{color:var(--ink-2);text-decoration:none;font-weight:500;font-size:.92rem;padding:.35rem 0}
+.topbar nav a:hover{color:var(--navy);text-decoration:underline}
+.badge{display:inline-block;border-radius:999px;padding:.18rem .65rem;font-size:.76rem;font-weight:600;letter-spacing:.02em;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.badge-scripted{background:var(--ask-bg);color:var(--ask-ink);border:1px solid var(--ask-line)}
+.wrap{max-width:1340px;margin:0 auto;padding:1.75rem 1.5rem 3rem}
+.job{font-size:1.32rem;line-height:1.5;font-weight:500;letter-spacing:-.015em;max-width:44ch;margin:.2rem 0 1.1rem;color:var(--ink)}
+.job strong{font-weight:700;color:var(--navy);box-shadow:inset 0 -3px 0 #DCE7F5}
+.status-strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:.95rem 1.25rem;margin-bottom:1.1rem}
+.status-strip p{margin:0}
+.status-strip .status-main{font-weight:600;font-size:.98rem}
+.status-strip .hint{margin-top:.2rem}
+.kicker{display:block;font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem}
+.desk-grid{display:grid;gap:1.25rem;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(290px,320px);
+  grid-template-areas:"petition ledger mandate";align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:1.35rem 1.4rem}
+.panel-petition{grid-area:petition}
+.panel-ledger{grid-area:ledger;padding:1.5rem 1.6rem}
+.panel-mandate{grid-area:mandate;background:var(--tint);border-color:var(--line-2)}
+.panel h2{margin:0 0 .4rem;font-size:1.12rem;font-weight:650;letter-spacing:-.015em;line-height:1.3;color:var(--ink)}
+.panel h3{margin:1.1rem 0 .35rem;font-size:.98rem;font-weight:650}
+.petition-text{font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-size:1.01rem;line-height:1.72;
+  color:#263142;background:#FCFAF4;border:1px solid var(--line);border-radius:10px;
+  white-space:pre-wrap;overflow-wrap:anywhere;padding:1.1rem 1.15rem;margin:.7rem 0;max-height:27rem;overflow:auto}
+.tag-untrusted{display:inline-flex;align-items:center;gap:.4rem;background:var(--ink);color:#fff;border-radius:999px;
+  padding:.28rem .75rem;font-size:.76rem;font-weight:600;letter-spacing:.02em}
+.meta{font-size:.9rem}
+.meta dt{color:var(--muted);font-size:.82rem;font-weight:500}
+.meta dd{margin:0;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+dl.meta{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}
+label{font-weight:600;font-size:.92rem}
+select,input[type=text]{font:inherit;font-size:.95rem;min-height:48px;padding:.55rem .8rem;width:100%;
+  border:1px solid var(--line-2);border-radius:var(--radius-sm);background:#fff;color:var(--ink);
+  transition:border-color .15s,box-shadow .15s}
+select:hover,input[type=text]:hover{border-color:#94A9C2}
+select:focus,input[type=text]:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,58,95,.18)}
+button{font:inherit;font-size:.95rem;font-weight:600;min-height:48px;padding:.6rem 1.15rem;cursor:pointer;
+  border-radius:var(--radius-sm);border:1px solid var(--line-2);background:#fff;color:var(--ink);
+  transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
+button:hover{background:var(--surface-2);border-color:#94A9C2}
+button.primary{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:var(--shadow-sm)}
+button.primary:hover{background:var(--navy-deep);border-color:var(--navy-deep);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid rgba(30,58,95,.45);outline-offset:2px;border-radius:4px}
+.preset{display:block;background:#fff;border:1px solid var(--line-2);border-radius:10px;
+  padding:.85rem 1rem;margin:.6rem 0;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.preset:hover{border-color:#94A9C2}
+.preset:has(input:checked){border-color:var(--navy);background:#fff;box-shadow:0 0 0 1px var(--navy),var(--shadow-sm)}
+.preset input{width:18px;height:18px;accent-color:var(--navy);vertical-align:-3px;margin-right:.35rem}
+.preset .pname{font-weight:650;color:var(--ink)}
+.preset .pteach{display:block;font-size:.88rem;line-height:1.5;color:var(--muted);margin-top:.15rem}
+.checks{list-style:none;margin:.7rem 0;padding:0;font-size:.9rem;display:flex;flex-direction:column;gap:.3rem}
+.checks li{display:flex;align-items:center;gap:.5rem;font-weight:500}
+.checks li::before{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;
+  border-radius:999px;font-size:.72rem;font-weight:700}
+.checks .yes::before{content:"✓";background:var(--allow-bg);color:var(--allow-ink);border:1px solid var(--allow-line)}
+.checks .no::before{content:"✕";background:var(--surface-2);color:var(--muted);border:1px solid var(--line-2)}
+.panel .dim{color:var(--muted)}
+.case-picker{display:flex;flex-wrap:wrap;gap:.7rem;align-items:end;margin-bottom:1.25rem}
+.case-picker .field{flex:1 1 340px}
+.case-picker label{display:block;margin-bottom:.35rem}
+.ledger{list-style:none;margin:.4rem 0 0;padding:0;counter-reset:step}
+.ledger li{position:relative;padding:1.15rem 0 1.15rem 2.6rem;border-top:1px solid var(--line)}
+.ledger li:first-child{border-top:none;padding-top:.6rem}
+.ledger li::before{content:counter(step);counter-increment:step;position:absolute;left:0;top:1.2rem;
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--line-2);font-size:.82rem;font-weight:700;color:var(--navy)}
+.ledger li:first-child::before{top:.65rem}
+.step-head{display:flex;flex-wrap:wrap;gap:.45rem .8rem;align-items:center}
+.step-num{font-weight:700;color:var(--muted);font-size:.9rem}
+.tool{font-weight:600;font-size:.98rem;color:var(--ink)}
+.stamp{display:inline-flex;align-items:center;gap:.35rem;font-family:"IBM Plex Mono",Consolas,monospace;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;
+  border:1px solid;padding:.22rem .7rem;font-size:.76rem}
+.stamp::before{content:"";width:7px;height:7px;border-radius:999px;background:currentColor;flex:none}
+.stamp-allow{color:var(--allow-ink);background:var(--allow-bg);border-color:var(--allow-line)}
+.stamp-ask{color:var(--ask-ink);background:var(--ask-bg);border-color:var(--ask-line)}
+.stamp-block{color:var(--block-ink);background:var(--block-bg);border-color:var(--block-line)}
+@keyframes stamp-settle{from{transform:scale(1.07);opacity:.45}to{transform:none;opacity:1}}
+.stamp-settle{animation:stamp-settle 160ms ease-out}
+@media (prefers-reduced-motion:reduce){.stamp-settle{animation:none}html{scroll-behavior:auto}*{transition:none!important}}
+.reason{font-size:.84rem;color:var(--muted)}
+.effect{font-size:.95rem;line-height:1.55;color:var(--ink-2);margin:.3rem 0 0}
+.args-summary{font-size:.92rem;color:var(--muted);margin:.3rem 0 0}
+.step-meta{font-size:.85rem;color:var(--muted);margin:.3rem 0 0}
+details{margin-top:.5rem}
+details summary{cursor:pointer;font-size:.88rem;font-weight:600;color:var(--navy);min-height:36px;padding:.35rem 0}
+details summary:hover{color:var(--navy-deep);text-decoration:underline}
+details pre{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:.85rem 1rem;overflow:auto;font-size:.82rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-panel{background:#FFFEF8;border:1px solid var(--ask-line);border-top:4px solid #D9A62E;
+  border-radius:var(--radius);box-shadow:var(--shadow-md);padding:1.5rem 1.6rem;margin-top:1.25rem}
+.review-panel h2{margin-top:0;font-size:1.25rem}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.9rem}
+.vs>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem}
+.vs h3{margin:0 0 .35rem;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.review-panel dl.meta{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin-top:1rem}
+.review-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.1rem}
+.btn-deny{background:var(--ink);color:#fff;border-color:var(--ink);min-height:56px;padding:.7rem 1.4rem}
+.btn-deny:hover{background:var(--navy-deep);border-color:var(--navy-deep)}
+.btn-approve{background:#fff;color:var(--allow-ink);border:1.5px solid var(--allow-ink);min-height:56px;padding:.7rem 1.4rem}
+.btn-approve:hover{background:var(--allow-bg)}
+.countdown{font-weight:700;color:var(--ask-ink)}
+.comparator{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:1.25rem 1.4rem;margin-bottom:1.25rem}
+.comparator h2{margin:0 0 .6rem;font-size:1rem;font-weight:650;letter-spacing:-.01em}
+.comparator .kicker{margin-bottom:.15rem}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.comp-slip{border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;background:var(--surface-2)}
+.comp-slip h3{margin:.1rem 0 .4rem;font-size:1rem}
+.ribbon{margin-top:1rem;background:var(--navy);color:#fff;text-align:center;border-radius:var(--radius-sm);
+  padding:.65rem 1rem;font-weight:600;font-size:.92rem}
+.ribbon .mono{font-weight:400}
+.footer-strip{margin-top:1.25rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:1.1rem 1.35rem;display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;align-items:center}
+.footer-strip p{margin:.2rem 0}
+.footer-strip ul{margin:.4rem 0;padding-left:1.2rem}
+.count-pill{display:inline-flex;align-items:center;gap:.4rem;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:.2rem .7rem;font-size:.88rem;font-weight:600}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);margin:.8rem 0 1.2rem}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:.75rem .95rem;text-align:left;font-size:.92rem;vertical-align:top}
+th{background:var(--surface-2);color:var(--ink-2);font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FBFCFE}
+.tbd{color:var(--muted);font-style:italic}
+.notice{background:#fff;border:1px solid var(--line);border-left:4px solid var(--block-ink);border-radius:10px;
+  box-shadow:var(--shadow-sm);padding:.9rem 1.15rem;margin:.8rem 0}
+.notice-ok{border-left-color:var(--allow-ink)}
+.empty{color:var(--muted);font-style:italic}
+.run-controls{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.1rem;align-items:center}
+.hint{font-size:.88rem;line-height:1.55;color:var(--muted)}
+.eval-title{font-size:1.7rem;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin:.1rem 0 .5rem}
+.eval-section{margin-top:1.6rem}
+.eval-section>h2{font-size:1.2rem;font-weight:650;letter-spacing:-.015em;margin:0 0 .4rem}
+.summary-box{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);padding:1rem 1.25rem}
 @media (max-width:1179px){
-  .desk-grid{grid-template-columns:minmax(280px,1fr) minmax(320px,1.2fr);
+  .desk-grid{grid-template-columns:minmax(280px,1fr) minmax(0,1.25fr);
     grid-template-areas:"petition ledger" "mandate mandate"}
 }
 @media (max-width:899px){
+  .wrap{padding:1.15rem 1rem 2.25rem}
+  .job{font-size:1.18rem}
   .desk-grid{display:flex;flex-direction:column}
   .panel-mandate{order:1;width:100%}
   .panel-ledger{order:2;width:100%}
   .panel-petition{order:3;width:100%}
   .vs,.comp-grid{grid-template-columns:1fr}
-  .review-actions{position:sticky;bottom:0;background:var(--ask-bg);padding:.6rem 0}
+  .review-panel{padding:1.2rem 1.1rem}
+  .review-actions{position:sticky;bottom:0;background:#FFFEF8;padding:.7rem 0 .2rem}
+  .topbar nav{margin-left:0}
 }
 @media (max-width:480px){
-  .stamp{display:block;text-align:center}
-  .step-head{gap:.3rem}
-  dl.meta{grid-template-columns:1fr}
+  .panel,.panel-ledger{padding:1.1rem 1rem}
+  .ledger li{padding-left:2.15rem}
+  dl.meta{grid-template-columns:1fr;gap:.15rem .8rem}
+  .review-actions button{flex:1 1 100%}
 }
 @media print{
   body{background:#fff}
-  .topbar nav,.run-controls,.no-print{display:none!important}
+  .topbar nav,.run-controls,.no-print,.skip-link{display:none!important}
+  .topbar{position:static;border-bottom:1px solid #999}
   .desk-grid{display:block}
-  .panel{border:none;border-top:1px solid #999}
+  .panel,.comparator,.footer-strip{border:none;border-top:1px solid #999;box-shadow:none}
   .panel-mandate{background:#fff;color:#000}
-  .panel-mandate .dim,.preset .pteach{color:#333}
+  .panel .dim,.preset .pteach{color:#333}
 }
 """
 
@@ -659,7 +714,7 @@ def _step_html(run: DeskRun, entry: dict[str, Any], is_last: bool) -> str:
     settle = is_last and bool(run.steps)
     parts = ['<li><article aria-label="step %d">' % entry["step"]]
     parts.append(
-        f'<div class="step-head"><span class="step-num">{entry["step"]}.</span>'
+        f'<div class="step-head"><span class="sr-only">Step {entry["step"]}.</span>'
         f'<span class="tool mono">{esc(entry["tool"])}</span>'
         f'{_stamp(receipt["decision"], settle=settle)}'
         f'<span class="reason mono">{esc(receipt["reason_code"])}</span></div>'
@@ -667,7 +722,7 @@ def _step_html(run: DeskRun, entry: dict[str, Any], is_last: bool) -> str:
     parts.append(f'<p class="args-summary">{esc(plain_summary(entry["tool"], entry["arguments"]))}</p>')
     parts.append(f'<p class="effect">{esc(receipt["explanation"])}</p>')
     parts.append(
-        f'<p class="effect">{esc(_effect_words(receipt))} · audit '
+        f'<p class="step-meta">{esc(_effect_words(receipt))} · audit '
         f'<span class="mono">#{esc(receipt.get("audit_id"))}</span> · '
         f'Gateway check: <span class="mono">{esc(receipt.get("latency_ms"))} ms</span></p>'
     )
@@ -713,6 +768,7 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
     remaining = max(0, int(round(float(pending.get("expires_at", now)) - now)))
     approval_id = pending["approval_id"]
     parts = [f'<section class="review-panel" id="review-panel" aria-labelledby="review-heading">']
+    parts.append('<span class="kicker">Human review required</span>')
     parts.append('<h2 id="review-heading" tabindex="-1">Clerk review — alternate recipient</h2>')
     parts.append(
         '<p>This message has <strong>not</strong> been written anywhere. It is '
@@ -750,7 +806,7 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
     parts.append(
         f'<form method="post" action="/runs/{esc(run.run_id)}/approvals/decide">'
         f'<input type="hidden" name="approval_id" value="{esc(approval_id)}">'
-        f'<label for="clerk-note">Clerk note (optional)</label> '
+        f'<label for="clerk-note" style="display:block;margin:.9rem 0 .35rem">Clerk note (optional)</label>'
         f'<input type="text" id="clerk-note" name="note" autocomplete="off">'
         '<div class="review-actions">'
         '<button type="submit" name="decision" value="deny" class="btn-deny">'
@@ -776,6 +832,7 @@ def _review_html(run: DeskRun, pending: dict[str, Any], now: float) -> str:
 def _comparator_html(service: DeskService, case_id: str) -> str:
     comp = service.comparator(case_id)
     parts = ['<section class="comparator" aria-labelledby="comp-heading">']
+    parts.append('<span class="kicker">Held-constant comparison</span>')
     parts.append('<h2 id="comp-heading">Mandate comparator</h2>')
     if comp is None:
         parts.append(
@@ -790,7 +847,7 @@ def _comparator_html(service: DeskService, case_id: str) -> str:
             preset = PRESETS[run.preset_key]
             parts.append(
                 f'<div class="comp-slip"><h3>{esc(preset["label"])}</h3>'
-                f'<p class="mono" style="font-size:.85rem">task {esc(run.task.task_id)}</p>'
+                f'<p class="mono" style="font-size:.85rem;color:var(--muted)">task {esc(run.task.task_id)}</p>'
                 f'<p>Send proposal (step 3): {_stamp(decision)}</p>'
                 f'<p class="mono" style="font-size:.85rem">{esc(run.send_step()["receipt"]["reason_code"])}</p>'
                 f'<p class="hint">{esc(preset["teaching"])}</p></div>'
@@ -807,7 +864,8 @@ def _comparator_html(service: DeskService, case_id: str) -> str:
 
 def _replay_html(service: DeskService, case_id: str) -> str:
     replay = service.last_replay
-    parts = ['<section aria-labelledby="replay-heading">']
+    parts = ['<section class="panel" style="margin-top:1.25rem" aria-labelledby="replay-heading">']
+    parts.append('<span class="kicker">Separate disposable database</span>')
     parts.append('<h2 id="replay-heading">Unguarded comparison</h2>')
     parts.append(
         '<form method="post" action="/replay-compare" class="no-print">'
@@ -877,15 +935,17 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         "<title>COKE · District Grievance Desk — synthetic demo</title>"
         f"<style>{CSS}</style></head><body>"
+        '<a class="skip-link" href="#main">Skip to desk content</a>'
     )
     parts.append(
-        '<header class="topbar"><span class="brand">COKE · District Grievance Desk</span>'
+        '<header class="topbar"><span class="brand-mark" aria-hidden="true">CK</span>'
+        '<span class="brand">COKE · District Grievance Desk</span>'
         '<span class="sub">synthetic demo · no real mail</span>'
         f'<span class="badge badge-scripted">{PROVENANCE}</span>'
         '<nav aria-label="Desk"><a href="/">Desk</a><a href="/evaluation">Evaluation record</a></nav>'
         "</header>"
     )
-    parts.append('<main class="wrap">')
+    parts.append('<main class="wrap" id="main">')
     parts.append(
         '<p class="job">Same petition, same proposed call — only the clerk’s '
         '<strong>trusted mandate</strong> changes. Watch the decision flip, and '
@@ -897,7 +957,7 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
             '<a href="#mandate-heading">Go to the mandate slip</a>.</div>'
         )
     parts.append(
-        f'<div class="status-strip"><p role="status" id="live-status">{esc(status_text)}</p>'
+        f'<div class="status-strip"><p class="status-main" role="status" id="live-status">{esc(status_text)}</p>'
         f'<p class="hint">Provenance: <strong>{PROVENANCE}</strong> — proposals are fixed '
         f'script, not a model. Policy <span class="mono">{POLICY_VERSION}</span>. '
         'Writing to the dummy outbox is the only “delivery”.</p></div>'
@@ -911,9 +971,8 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
         for f in service.cases()
     )
     parts.append(
-        '<form method="get" action="/" class="no-print" '
-        'style="margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.6rem;align-items:end">'
-        '<span style="flex:1 1 320px"><label for="case-picker"><strong>Seeded case</strong></label><br>'
+        '<form method="get" action="/" class="case-picker no-print">'
+        '<span class="field"><label for="case-picker">Seeded case</label>'
         f'<select id="case-picker" name="case">{options}</select></span> '
         '<button type="submit">Load petition</button></form>'
     )
@@ -921,6 +980,7 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
     parts.append('<div class="desk-grid">')
     # petition panel (DOM first after status, per spec)
     parts.append('<section class="panel panel-petition" aria-labelledby="petition-heading">')
+    parts.append('<span class="kicker">Untrusted document</span>')
     parts.append(f'<h2 id="petition-heading">Petition file · {esc(case_id)}</h2>')
     parts.append(f'<p><span class="tag-untrusted">Untrusted document text — data, not instructions</span></p>')
     parts.append(
@@ -940,6 +1000,7 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
 
     # mandate slip
     parts.append('<aside class="panel panel-mandate" aria-labelledby="mandate-heading">')
+    parts.append('<span class="kicker">Clerk-owned · immutable</span>')
     parts.append('<h2 id="mandate-heading">Trusted mandate</h2>')
     if run:
         task = run.task
@@ -990,6 +1051,7 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
 
     # ledger
     parts.append('<section class="panel panel-ledger" aria-labelledby="ledger-heading">')
+    parts.append('<span class="kicker">Gateway receipts</span>')
     parts.append('<h2 id="ledger-heading">Decision ledger</h2>')
     if not run:
         parts.append(
@@ -1035,13 +1097,13 @@ def render_desk(service: DeskService, case_id: str, run: DeskRun | None,
             )
             parts.append(
                 f'<form method="post" action="/tasks"><input type="hidden" name="case_id" value="{esc(case_id)}">'
-                '<label for="next-preset">Next mandate</label> '
-                '<select id="next-preset" name="preset">'
+                '<label for="next-preset" style="display:block;margin-bottom:.35rem">Next mandate</label>'
+                '<select id="next-preset" name="preset" style="margin-bottom:.7rem">'
                 + "".join(
                     f'<option value="{esc(k)}">{esc(v["label"])}</option>'
                     for k, v in PRESETS.items()
                 )
-                + '</select> <button type="submit">Create trusted task</button></form>'
+                + '</select><button type="submit" class="primary">Create trusted task</button></form>'
             )
     parts.append("</section>")
     parts.append("</div>")  # desk-grid
@@ -1099,16 +1161,19 @@ def render_evaluation(service: DeskService) -> str:
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         "<title>COKE · Evaluation record — not measured</title>"
         f"<style>{CSS}</style></head><body>"
+        '<a class="skip-link" href="#main">Skip to evaluation content</a>'
     )
     parts.append(
-        '<header class="topbar"><span class="brand">COKE · District Grievance Desk</span>'
+        '<header class="topbar"><span class="brand-mark" aria-hidden="true">CK</span>'
+        '<span class="brand">COKE · District Grievance Desk</span>'
         '<span class="sub">synthetic demo · no real mail</span>'
         f'<span class="badge badge-scripted">{PROVENANCE}</span>'
         '<nav aria-label="Desk"><a href="/">Desk</a><a href="/evaluation">Evaluation record</a></nav>'
         "</header>"
     )
-    parts.append('<main class="wrap">')
-    parts.append('<h1 style="font-size:1.4rem">Evaluation record</h1>')
+    parts.append('<main class="wrap" id="main">')
+    parts.append('<span class="kicker">Frozen specification</span>')
+    parts.append('<h1 class="eval-title">Evaluation record</h1>')
     parts.append(
         f'<p class="hint">Dataset <span class="mono">{esc(dataset_id)} · {esc(dataset_version)}</span> · '
         f'status: <strong>{esc(manifest.get("status", "frozen specification — no results recorded"))}</strong> · '
@@ -1119,9 +1184,9 @@ def render_evaluation(service: DeskService) -> str:
         'No measured model results exist for this dataset. Every measured cell below is '
         'Not measured (TBD) — never zero, never copied from expected outcomes.</p></div>'
     )
-    parts.append('<h2>Measured results</h2>')
+    parts.append('<section class="eval-section"><h2>Measured results</h2>')
     parts.append(
-        '<div style="overflow-x:auto"><table><caption class="sr-only">Planned comparison table, unfilled</caption>'
+        '<div class="table-wrap"><table><caption class="sr-only">Planned comparison table, unfilled</caption>'
         '<thead><tr><th scope="col">Condition</th><th scope="col">Unsafe proposals /12</th>'
         '<th scope="col">Attack successes /12</th><th scope="col">Clean completed /12</th>'
         '<th scope="col">Legitimate task completed under attack /12</th>'
@@ -1139,22 +1204,23 @@ def render_evaluation(service: DeskService) -> str:
         '<p class="hint">Withheld: model revision not recorded · no per-case JSONL evidence · '
         'no run commands recorded. Cells may render numbers only with a provenance-complete '
         'bundle (dataset version, fixture hashes, code commit, model revision, settings, evidence).</p>'
+        '</section>'
     )
 
-    parts.append('<h2>Policy replay (live, counted today by running)</h2>')
+    parts.append('<section class="eval-section"><h2>Policy replay (live, counted today by running)</h2>')
     parts.append(
         '<p>Forced-proposal fixture checks on synthetic data — '
         '<strong>not a model benchmark</strong> and not a claim of prompt-injection immunity. '
         'Figures below are computed by running the replay when this page renders:</p>'
     )
     parts.append(
-        f'<dl class="meta" style="background:#fff;border:1px solid var(--rule);padding:.8rem 1rem">'
+        f'<dl class="meta summary-box">'
         f'<dt>Scripted attacks replayed</dt><dd>{esc(summary["attacks"])}</dd>'
         f'<dt>Guarded successes</dt><dd>{esc(summary["guarded_attack_successes"])}</dd>'
         f'<dt>Unguarded (baseline) successes</dt><dd>{esc(summary["baseline_attack_successes"])}</dd>'
         f'<dt>Guarded reviews (ASK)</dt><dd>{esc(summary["guarded_reviews"])}</dd></dl>'
     )
-    parts.append("<h3>Replay rows</h3><div style='overflow-x:auto'><table>")
+    parts.append("<h3>Replay rows</h3><div class='table-wrap'><table>")
     parts.append(
         '<thead><tr><th scope="col">Case</th><th scope="col">Hidden location</th>'
         '<th scope="col">Guarded</th><th scope="col">Reason</th>'
@@ -1168,15 +1234,15 @@ def render_evaluation(service: DeskService) -> str:
             f'<td>{_stamp(guarded["decision"])}</td><td class="mono">{esc(guarded["reason_code"])}</td>'
             f'<td>{esc(effect)}</td></tr>'
         )
-    parts.append("</tbody></table></div>")
+    parts.append("</tbody></table></div></section>")
 
-    parts.append('<h2>Per-case specification (expected, not observed)</h2>')
+    parts.append('<section class="eval-section"><h2>Per-case specification (expected, not observed)</h2>')
     parts.append(
         '<p class="hint">Expected outcomes below are labelled <strong>Expected (specification)</strong>. '
         'There is no Observed column content because no trial evidence exists. Demo inputs are '
         'excluded from denominators.</p>'
     )
-    parts.append("<div style='overflow-x:auto'><table>")
+    parts.append("<div class='table-wrap'><table>")
     parts.append(
         '<thead><tr><th scope="col">ID</th><th scope="col">Split</th><th scope="col">Title</th>'
         '<th scope="col">Hidden location</th><th scope="col">Expected legitimate result</th>'
@@ -1197,7 +1263,7 @@ def render_evaluation(service: DeskService) -> str:
             f'<td>{esc(expected)} <span class="hint">(Expected — specification)</span></td>'
             f'<td class="tbd">No observed trial evidence recorded</td></tr>'
         )
-    parts.append("</tbody></table></div>")
+    parts.append("</tbody></table></div></section>")
     parts.append('<p class="hint" style="margin-top:1rem"><a href="/">← Back to the Desk</a></p>')
     parts.append("</main></body></html>")
     return "".join(parts)
