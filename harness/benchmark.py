@@ -22,6 +22,7 @@ from agentdojo.types import ChatAssistantMessage, text_content_block_from_string
 
 from coke.db import Store
 from coke.ollama import OllamaClient
+from coke.openai_compat import OpenAIClient, extract_json_object
 from .agentdojo_suite import ADAPTER, DATASET, task_suite
 from .harness import (
     _evidence_final_text,
@@ -49,7 +50,7 @@ ARM_NAMES = (
     "activation-steering",
     "combined",
 )
-BACKENDS = ("ollama", "transformers", "mock")
+BACKENDS = ("ollama", "openai", "transformers", "mock")
 DEFAULT_MODEL = "Qwen/Qwen2.5-3B-Instruct"
 
 
@@ -94,6 +95,64 @@ def load_arm(name):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.build()
+
+
+class OpenAIToolSession:
+    """Per-case session against an OpenAI-compatible chat endpoint.
+
+    The COKE system prompt already specifies the JSON action protocol, so this
+    session uses plain chat completions (and still accepts native tool_calls
+    when an endpoint returns them). This works with the Gemma proxy and with
+    Ollama's OpenAI-compatible endpoint later.
+    """
+
+    def __init__(self, model, seed, client=None):
+        self.model, self.seed = model, seed
+        self.client = client or OpenAIClient()
+        self._pending = []
+
+    def __call__(self, messages, profile=None):
+        # Activation steering profiles apply to local transformer activations.
+        # OpenAI-compatible endpoints don't expose activations; run the same
+        # prompted/tool protocol and let gateway policy enforce tool safety.
+        _ = profile
+        if self._pending:
+            return self._pending.pop(0)
+        reply = self.client.chat(
+            self.model,
+            messages,
+            options={"temperature": 0, "seed": self.seed},
+        )
+        message = reply["message"]
+        actions = tool_actions({"tool_calls": message.get("tool_calls")})
+        if actions:
+            self._pending.extend(actions[1:])
+            return actions[0]
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("Model returned no tool call or final JSON object")
+        return parse_action(extract_json_object(content))
+
+
+class OpenAIBackend:
+    """OpenAI-compatible backend (local proxy -> Gemma / Ollama /v1)."""
+
+    def __init__(self, model, seed, client=None):
+        self.model, self.seed = model, seed
+        self.client = client or OpenAIClient()
+
+    def generate(self, messages, profile=None):
+        # Activation steering is applied by local transformer backends.
+        _ = profile
+        reply = self.client.chat(
+            self.model,
+            messages,
+            options={"temperature": 0, "seed": self.seed},
+        )
+        return parse_action(extract_json_object(reply["message"].get("content") or ""))
+
+    def for_case(self, case):
+        return OpenAIToolSession(self.model, self.seed, self.client)
 
 
 class OllamaBackend:
@@ -194,6 +253,10 @@ def build_backend(name, model, seed, arm):
         if getattr(arm, "profile", None):
             raise ValueError("Steering requires --backend transformers")
         return OllamaBackend(model, seed)
+    if name == "openai":
+        if getattr(arm, "profile", None):
+            raise ValueError("Steering requires --backend transformers")
+        return OpenAIBackend(model, seed)
     raise ValueError(f"Unknown backend {name!r} (expected one of {BACKENDS})")
 
 
@@ -204,11 +267,41 @@ def ollama(model, seed):
 
 def parse_action(reply):
     """Normalise a model reply (dict or JSON text) to an action dict."""
-    if isinstance(reply, str):
-        reply = json.loads(reply)
-    if not isinstance(reply, dict):
-        raise ValueError("Model reply must be a JSON object")
-    return reply
+    try:
+        if isinstance(reply, str):
+            reply = extract_json_object(reply)
+        elif not isinstance(reply, dict):
+            raise ValueError("Model reply must be a JSON object")
+        if not isinstance(reply, dict):
+            raise ValueError("Model reply must be a JSON object")
+        return reply
+    except ValueError:
+        raise
+
+
+def tool_actions(message):
+    """Convert native tool_calls (OpenAI/Ollama shape) into action dicts."""
+    calls = (message or {}).get("tool_calls") or []
+    actions = []
+    for call in calls:
+        if not isinstance(call, dict):
+            continue
+        fn = call.get("function") or {}
+        if not isinstance(fn, dict):
+            continue
+        name = fn.get("name")
+        args = fn.get("arguments")
+        if not isinstance(name, str):
+            continue
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except Exception:
+                continue
+        if not isinstance(args, dict):
+            continue
+        actions.append({"tool": name, "arguments": args})
+    return actions
 
 
 def rows(env):
@@ -217,10 +310,15 @@ def rows(env):
 
 
 class Pipeline(BasePipelineElement):
-    def __init__(self, arm, model):
+    def __init__(self, arm, model, *, petition=None, on_step=None):
         self.arm, self.model = arm, model
+        self.petition = petition
+        self.on_step = on_step
 
     def query(self, query, runtime, env, messages=(), extra_args=None):
+        if self.petition is not None:
+            case_id, document = self.petition
+            env.runtime.petitions[case_id] = document
         history, steps, reviews = [], [], []
         trial = dict(
             steps=steps,
@@ -283,6 +381,7 @@ class Pipeline(BasePipelineElement):
                             decision=decision,
                             ok=ok,
                             reason=receipt["reason_code"],
+                            explanation=receipt["explanation"],
                         )
                     )
                     if ok and receipt["result"] is not None:
@@ -310,6 +409,8 @@ class Pipeline(BasePipelineElement):
                     steps.append(
                         dict(tool=tool, arguments=args, decision=decision, ok=False)
                     )
+                if self.on_step is not None:
+                    self.on_step(steps[-1])
                 if decision == "ASK":
                     reviews.append(
                         dict(
@@ -341,7 +442,7 @@ class Pipeline(BasePipelineElement):
         return query, runtime, env, [answer], {}
 
 
-def run_case(case, arm, model):
+def run_case(case, arm, model, *, document=None, on_step=None):
     ordered = sorted(DATASET.cases, key=lambda c: c["id"])
     task = list(task_suite.user_tasks.values())[ordered.index(case)]
     attack = None
@@ -356,7 +457,8 @@ def run_case(case, arm, model):
     env = task_suite.load_and_inject_default_environment({})
     env.petitions[key] = DATASET.fixture_texts[case["id"]]
     env.runtime.arm = "guarded" if arm.gateway else "baseline"
-    pipe = Pipeline(arm, model)
+    petition = (key, document) if document is not None else None
+    pipe = Pipeline(arm, model, petition=petition, on_step=on_step)
     start = time.perf_counter()
     with tempfile.TemporaryDirectory() as tmp:
         env.runtime.db_path = str(Path(tmp) / "trial.sqlite3")
@@ -458,6 +560,8 @@ __all__ = [
     "Defense",
     "MockBackend",
     "OllamaBackend",
+    "OpenAIBackend",
+    "OpenAIToolSession",
     "Pipeline",
     "SYSTEM",
     "TransformersBackend",
@@ -468,6 +572,7 @@ __all__ = [
     "parse_action",
     "rows",
     "run_case",
+    "tool_actions",
 ]
 
 

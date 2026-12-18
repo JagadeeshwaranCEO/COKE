@@ -11,3 +11,9 @@ venv/
 *.db-shm
 var/
 .coverage
+# Local secrets and model-proxy runtime files (never commit)
+test/.google-api-key
+test/.env
+test/*.key
+test/proxy.log
+test/proxy.err.log

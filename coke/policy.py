@@ -121,7 +121,7 @@ def evaluate(
 
     if task is None:
         return result(Decision.BLOCK, "unknown_task", "No trusted task is bound to this session.")
-    if now > task.expiry:
+    if now >= task.expiry:
         return result(
             Decision.BLOCK,
             "task_expired",
