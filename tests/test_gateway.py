@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
 
@@ -29,6 +31,45 @@ def _ask(gateway, case_id="case-1002", address="appeals.desk@relay.example"):
     pending = gateway.pending_approvals()
     match = next(p for p in pending if p["approval_id"] == receipt.approval["approval_id"])
     return task, session, receipt, match
+
+
+def test_closed_session_invalidates_review(gateway, store):
+    _, session, _, pending = _ask(gateway)
+    gateway.close_session(session)
+    result = gateway.approve(pending["approval_id"], pending["nonce"])
+    assert result.reason_code == "approval_not_pending"
+    assert not store.list_outbox()
+
+
+def test_concurrent_sessions_write_at_most_one_send(tmp_path, clock):
+    store = Store(tmp_path / "concurrent.sqlite3")
+    store.reset_and_seed()
+    gateway = Gateway(store, clock=clock)
+    task = make_task(gateway)
+    sessions = [gateway.open_session(task.task_id) for _ in range(2)]
+    barrier = Barrier(2)
+
+    def send(session):
+        with Store(store.path) as other_store:
+            other = Gateway(other_store, boot_id=gateway.boot_id, attach=True, clock=gateway.now)
+            barrier.wait()
+            return other.call(session, "send_reply", registered_send("case-1002", "ct-1002"))
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        receipts = list(pool.map(send, sessions))
+    assert sorted(r.decision.value for r in receipts) == ["ALLOW", "BLOCK"]
+    assert len(store.list_outbox()) == 1
+    store.close()
+
+
+def test_superseded_gateway_rejects_calls_and_reviews(gateway, store, clock):
+    _, session, _, pending = _ask(gateway)
+    Gateway(store, clock=clock)
+    result = gateway.call(session, "read_petition", {"case_id": "case-1002"})
+    assert result.reason_code == "invalid_session"
+    result = gateway.approve(pending["approval_id"], pending["nonce"])
+    assert result.reason_code == "approval_invalidated"
+    assert not store.list_outbox()
 
 
 def test_registered_ack_allowed_writes_outbox_once(gateway, store):

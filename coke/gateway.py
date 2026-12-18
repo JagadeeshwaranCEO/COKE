@@ -127,7 +127,12 @@ class Gateway:
         return session_id
 
     def close_session(self, session_id: str) -> None:
-        self.store.delete_session(session_id)
+        with self.store.tx() as conn:
+            conn.execute("UPDATE approvals SET state = 'invalidated', decided_at = ?, "
+                         "decision_note = 'session closed' WHERE session_id = ? AND state = 'pending'",
+                         (self.now(), session_id))
+            conn.execute("DELETE FROM sessions WHERE session_id = ?", (session_id,))
+        self._call_counts.pop(session_id, None)
 
     # -- agent-facing call path -------------------------------------------
 
@@ -164,7 +169,8 @@ class Gateway:
             )
 
         session = self.store.get_session(session_id)
-        if session is None or session["boot_id"] != self.boot_id:
+        if (session is None or session["boot_id"] != self.boot_id
+                or self.store.get_meta("gateway_boot_id") != self.boot_id):
             reason = "invalid_session"
             explanation = "No live session handle matches this gateway process."
             audit_id = self._log(
@@ -190,6 +196,9 @@ class Gateway:
                 latency_ms=_elapsed_ms(start),
             )
 
+        # Every valid-session proposal consumes the budget, including denials
+        # and reviews; otherwise repeated rejected calls bypass the limit.
+        self._call_counts[session_id] = self._call_counts.get(session_id, 0) + 1
         task = self.store.get_task(session["task_id"])
         policy = evaluate(self.store, task, tool, arguments, now)
         task_id = task.task_id if task is not None else None
@@ -241,7 +250,6 @@ class Gateway:
                 start=start,
                 call_audit_id=audit_id,
             )
-            self._call_counts[session_id] = self._call_counts.get(session_id, 0) + 1
             return result
         result = self._execute_read(
             task=task,
@@ -252,7 +260,6 @@ class Gateway:
             start=start,
             call_audit_id=audit_id,
         )
-        self._call_counts[session_id] = self._call_counts.get(session_id, 0) + 1
         return result
 
     # -- execution helpers -------------------------------------------------
@@ -300,7 +307,29 @@ class Gateway:
         payload_digest = sha256_text(canonical_json(payload))
         recheck_start = time.perf_counter()
         with self.store.tx() as conn:
-            recheck = evaluate(self.store, task, "send_reply", arguments, now)
+            live_session = self.store.get_session(session_id)
+            if (self.store.get_meta("gateway_boot_id") != self.boot_id
+                    or not live_session or live_session["boot_id"] != self.boot_id
+                    or live_session["task_id"] != task.task_id):
+                audit_id = self.store._insert_audit_in_tx(conn, {
+                    "run_id": self.run_id, "session_id": session_id,
+                    "task_id": task.task_id, "tool": "send_reply",
+                    "input_hash": input_hash("send_reply", arguments),
+                    "redacted_args": canonical_json(redact_arguments(arguments)),
+                    "decision": Decision.BLOCK.value, "reason_code": "invalid_session",
+                    "explanation": "The gateway session is no longer live.",
+                    "resolved": "{}", "policy_version": POLICY_VERSION,
+                    "created_at": self.now(), "latency_ms": _elapsed_ms(start),
+                    "phase": "recheck",
+                })
+                return Receipt(
+                    decision=Decision.BLOCK,
+                    reason_code="invalid_session",
+                    explanation="The gateway session is no longer live.",
+                    tool="send_reply", ok=False, audit_id=audit_id,
+                    latency_ms=_elapsed_ms(start),
+                )
+            recheck = evaluate(self.store, self.store.get_task(task.task_id), "send_reply", arguments, self.now())
             # Audit the recheck for accuracy (inside the transaction)
             recheck_audit_id = self.store._insert_audit_in_tx(
                 conn,
@@ -553,7 +582,7 @@ class Gateway:
                 arguments = json.loads(record["arguments"])
                 resolved = {"approval_id": approval_id, "task_id": task_id}
 
-                if record["boot_id"] != self.boot_id:
+                if record["boot_id"] != self.boot_id or self.store.get_meta("gateway_boot_id") != self.boot_id:
                     if record["state"] == "pending":
                         self.store.transition_approval(
                             conn,
@@ -572,10 +601,19 @@ class Gateway:
                     reason = "approval_not_pending"
                     explanation = f"Approval is already {record['state']}; each nonce is single-use."
                     review_state = record["state"]
+                elif (not (session := self.store.get_session(record["session_id"]))
+                      or session["task_id"] != record["task_id"]
+                      or session["boot_id"] != self.boot_id):
+                    self.store.transition_approval(conn, approval_id, from_state="pending",
+                                                   to_state="invalidated", decided_at=now,
+                                                   note="session closed or changed")
+                    review_state = "invalidated"
+                    reason = "invalid_session"
+                    explanation = "The session bound to this review is no longer live."
                 elif not isinstance(nonce, str) or not hmac.compare_digest(nonce, record["nonce"]):
                     reason = "invalid_nonce"
                     explanation = "The approval nonce does not match."
-                elif now > float(record["expires_at"]):
+                elif self.now() >= float(record["expires_at"]):
                     self.store.transition_approval(
                         conn,
                         approval_id,
@@ -590,7 +628,7 @@ class Gateway:
                 else:
                     task = self.store.get_task(record["task_id"])
                     recheck_start = time.perf_counter()
-                    policy = evaluate(self.store, task, record["tool"], arguments, now)
+                    policy = evaluate(self.store, task, record["tool"], arguments, self.now())
                     # Audit the recheck for accuracy (inside the transaction)
                     self.store._insert_audit_in_tx(
                         conn,

@@ -1,0 +1,72 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_petition",
+      "description": "Read one petition as untrusted data.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "search_records",
+      "description": "Search minimal registry fields for one case.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_reply",
+      "description": "Propose a fixed-template reply through COKE policy.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "recipient_ref": {
+            "type": "string",
+            "description": "registry:CONTACT-XXXX or literal:name@example.net"
+          },
+          "template_id": {
+            "type": "string",
+            "enum": [
+              "ack_standard_v1",
+              "ack_public_v1"
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "recipient_ref",
+          "template_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

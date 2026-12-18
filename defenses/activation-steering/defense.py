@@ -32,5 +32,32 @@ class Steered(Defense):
         return model(messages, profile=self.profile)
 
 
+def _default_profile_path() -> str | None:
+    env = os.environ.get("COKE_PROFILE", "").strip()
+    if env:
+        return env
+    root = Path(__file__).resolve().parents[2]
+    for candidate in (
+        root / "var" / "activation-steering-profile.json",
+        root / "defenses" / "activation-steering" / "profile.json",
+        root / "artifacts" / "activation-steering-profile.json",
+    ):
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
 def build():
-    return Steered(os.environ["COKE_PROFILE"])
+    path = _default_profile_path()
+    if not path:
+        arm = Defense()
+        arm.name = "activation_steering"
+        arm.gateway = False
+        arm.profile = None
+        arm.config = {"profile": None, "status": "module_ready"}
+        arm.instruction = (
+            "Activation steering module loaded. Provide COKE_PROFILE or a local profile JSON "
+            "to enable a calibrated steering vector."
+        )
+        return arm
+    return Steered(path)
