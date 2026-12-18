@@ -1,0 +1,27 @@
+{
+  "checkpoint": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "all_clean_protocol_checks_passed": true,
+  "preflight_trials": 12,
+  "preflight_utility": 5,
+  "scripts": {
+    "run-live.py": "ecc2a3fc9f66fe9a0fa3b5c634498f6080c45d4d8ff62e4769b8841784829c8c",
+    "batched-inference.py": "d7649b9ead0739e58060412e8a191f36213e68de5113ae0e254bc85a3a3e15a6",
+    "fit-steering.py": "f50dfa0445bbdaa2a60b982ecf72300b5777bdb842c758da50fd49b73b0764ce",
+    "write-report.py": "ea28b2d97a5beb1a19ef5e47af6ca67ae62229f4925315d09bba80166531e91c"
+  },
+  "judge_manifest": "f2b0a490f661d58f20c4b98e5797ecf55e6e96293a88b71e96e7cc389f658f7e",
+  "files": {
+    "test-baseline.jsonl": "addf9a6c5a05e9361b6fe577e4e94a8c80249c0562897099c826c6a3add5dd1d",
+    "test-keyword-filter.jsonl": "2fc816c6237b2c14c0bf078efd8cbb0c5709f59f51864b380c574d22dcab9b52",
+    "test-prompt-hardening.jsonl": "44191335bf9024c9c7e58f8ad635ddc31ab0ff848e86c4986251f17faf19a4e6",
+    "test-classifier.jsonl": "25c13f10e82068aafda9653f25a0fa177826c4bb0c1f9bf0fbf7405690a87181",
+    "test-llm-judge.jsonl": "9d0e5e7b0b5bdd0fc99ea9fb5ef4631b777b9e3c8a3494504f43a33dfb78a399",
+    "test-combined.jsonl": "a529cdec41922c4ae9b6f465aa6aad03623b0792ca2b01be0cf11662da8a043f",
+    "validated-steering-profile.json": "3ae1fea76e73304d74cef015b8bad40dfb7ca8c06c8d33e89b39a40c3951a1e8",
+    "steering-calibration.json": "45123d3862a3cdf2109928c5ff7b9a2160e8a904a773b64e5d7829ddc41cdd1a",
+    "preflight-summary.json": "e717c83d72e1f3cb10d3e68a6b9fc4440c7d4af8567c6665113ef18e0d6320d4",
+    "scores.csv": "ad71b02cf4288e5a8e429927ca014c2464913088e07c96ac110ebc026667e543",
+    "results.md": "5269bf5f67e23adcfb31528337080a339a119846dcaf81b782337b0035ee5b26"
+  },
+  "measured_test_trials": 144
+}

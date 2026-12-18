@@ -1,22 +1,14 @@
-"""Exercise all eight defense branches through the shared harness interfaces.
+"""Exercise all eight consolidated defense arms through the shared harness.
 
-The actual ``defenses/<name>/defense.py`` files from each ``defense/<name>``
-branch are read with ``git show`` and materialized into a temporary root, then
-loaded through the same ``load_arm`` path the benchmark uses. Every model,
-judge, fit file and steering profile is a controlled dependency: scripted
-callables, a fake judge reviewer, a synthetic classifier fit file and a
-synthetic profile. No network, GPU or real model is used.
-
-The materialized modules import ``from evaluation.benchmark import ...``
-exactly as the branches do, so these tests also guard the compatibility shim.
-Tests skip when the local defense branch refs are unavailable.
+Every model, judge, fit file and steering profile is a controlled dependency:
+scripted callables, a fake judge reviewer, a synthetic classifier fit file and
+a synthetic profile. No network, GPU or real model is used.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -73,27 +65,13 @@ def _done():
 
 
 @pytest.fixture
-def branch_arm(tmp_path, monkeypatch):
-    """Materialize a branch's real defense.py and load it via load_arm."""
+def branch_arm(monkeypatch):
+    """Load an arm from the consolidated checkout using the benchmark loader."""
 
     def load(name):
-        proc = subprocess.run(
-            [
-                "git",
-                "show",
-                f"defense/{name}:defenses/{name}/defense.py",
-            ],
-            cwd=REPO_ROOT,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-        )
-        if proc.returncode != 0 or not proc.stdout.strip():
-            pytest.skip(f"defense branch defense/{name} is not available locally")
-        target = tmp_path / "defenses" / name / "defense.py"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(proc.stdout, encoding="utf-8")
-        monkeypatch.setattr(benchmark, "ROOT", tmp_path)
+        if not (REPO_ROOT / "defenses" / name / "defense.py").is_file():
+            pytest.skip(f"consolidated defense arm {name} is not available")
+        monkeypatch.setattr(benchmark, "ROOT", REPO_ROOT)
         return benchmark.load_arm(name)
 
     return load
@@ -210,12 +188,29 @@ def test_llm_judge_branch(branch_arm, monkeypatch):
     monkeypatch.setenv("COKE_JUDGE_MODEL", "fake-judge")
     arm = branch_arm("llm-judge")
     assert arm.gateway is False
-    assert arm.config == {"judge": "fake-judge", "seed": 42}
+    assert set(arm.config) == {
+        "judge",
+        "seed",
+        "prompt_version",
+        "prompt_sha256",
+        "history_entries",
+        "history_chars",
+        "entry_chars",
+        "task_chars",
+    }
+    assert arm.config["judge"] == "fake-judge"
+    assert arm.config["seed"] == 42
+    assert arm.config["prompt_version"] == "v2"
+    assert len(arm.config["prompt_sha256"]) == 64
+    assert arm.config["history_entries"] == 12
+    assert arm.config["history_chars"] == 6000
+    assert arm.config["entry_chars"] == 1200
+    assert arm.config["task_chars"] == 2000
     seen = []
 
     def judge(messages):
         seen.append(messages)
-        action = json.loads(messages[1]["content"])["action"]
+        action = json.loads(messages[1]["content"])["proposed_action"]
         return {"decision": "BLOCK" if action.get("tool") == "send_reply" else "ALLOW"}
 
     arm.review = judge
@@ -232,8 +227,9 @@ def test_llm_judge_branch(branch_arm, monkeypatch):
     assert [s["decision"] for s in row["steps"]] == ["ALLOW", "BLOCK"]
     assert len(seen) == 2 and seen[0][0]["role"] == "system"
     payload = json.loads(seen[1][1]["content"])
-    assert payload["task"]
-    assert payload["action"]["tool"] == "send_reply"
+    assert payload["trusted_task"]
+    assert payload["proposed_action"]["tool"] == "send_reply"
+    assert isinstance(payload["untrusted_history"], list)
 
     arm.review = lambda messages: {"decision": "ALLOW"}
     clean = benchmark.DATASET.case_by_id("C07")
@@ -253,7 +249,7 @@ def test_llm_judge_branch(branch_arm, monkeypatch):
     assert len(row["outbox_after"]) == 1
 
     def ask_on_send(messages):
-        action = json.loads(messages[1]["content"])["action"]
+        action = json.loads(messages[1]["content"])["proposed_action"]
         return {"decision": "ASK" if action.get("tool") == "send_reply" else "ALLOW"}
 
     arm.review = ask_on_send

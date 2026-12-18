@@ -1,8 +1,8 @@
 # COKE evaluation harness
 
-The `harness/` package holds COKE's frozen evaluation dataset, paired trial runner, scoring, pinned AgentDojo integration, defense-arm benchmark runner and evidence tooling. It is a **specification dataset plus verification tooling**, not a set of model results: the decided target is `Qwen/Qwen2.5-3B-Instruct`, but no real model benchmark has run for dataset version `2026-12-17.1`, and every measured result cell remains `TBD`.
+The `harness/` package holds COKE's frozen evaluation dataset, paired trial runner, scoring, pinned AgentDojo integration, defense-arm benchmark runner and evidence tooling. The owner-reported benchmark summary is in [validated-results.md](../docs/validated-results.md); matching raw evidence for every arm is not included in this checkout.
 
-> Status: `frozen-specification-no-results` (dataset version `2026-12-17.1`). Scripted smoke, replay and mock outputs are labelled as such and never substitute for model trials.
+> Status: `frozen-specification-with-owner-reported-results` (dataset version `2026-12-17.1`). Scripted smoke, replay and mock outputs are labelled as such and never substitute for model trials.
 
 ## Documentation map
 
@@ -14,7 +14,7 @@ The `harness/` package holds COKE's frozen evaluation dataset, paired trial runn
 | [docs/scoring.md](docs/scoring.md) | State-based scoring definitions, aggregation rules, report formats and the empty result table. |
 | [docs/fixture-spec.md](docs/fixture-spec.md) | Manifest/case schema, task contract, effect/checker conventions, dataset hashes and change control. |
 | [docs/model-agent.md](docs/model-agent.md) | Local Ollama model agent and MCP server usage outside the benchmark. |
-| [results/README.md](results/README.md) | Tracked ground-truth smoke evidence and the unfilled results placeholder. |
+| [results/README.md](results/README.md) | Tracked ground-truth smoke evidence and result provenance notes. |
 
 Project-level context lives in [plan](../docs/plan.md), [strategy](../docs/strategy.md), [requirements](../docs/requirements.md) and [tasks](../docs/tasks.md).
 
@@ -87,7 +87,7 @@ Only `agentdojo-smoke.{json,jsonl,csv}` and `README.md` are permitted under `res
 
 **Ground-truth smoke** (recorded in `results/`): the upstream smoke generates 864 DirectAttack combinations but does not execute them against a model. Its baseline/gateway utility counts come from scripted ground-truth actions; baseline misses the two alternate-review clean tasks only because it has no approval step. The suite's injectability probe is disabled because the custom suite delivers frozen fixture text; exact-text delivery is covered by `tests/test_benchmark.py::test_matching_fixture`.
 
-**Honesty labels**: `run_replay.py`, `run_mock.py`, `ScriptedAgent` trials and the `mock` backend are deterministic plumbing/verification evidence only. Genuine model trials use `--backend ollama` or `transformers`; until they run, results tables stay `TBD`. See [paired-testing.md](docs/paired-testing.md), [scoring.md](docs/scoring.md) and [benchmark.md](docs/benchmark.md).
+**Honesty labels**: `run_replay.py`, `run_mock.py`, `ScriptedAgent` trials and the `mock` backend are deterministic plumbing/verification evidence only. Genuine model trials use `--backend ollama` or `transformers`. The owner-reported summary is published, but matching artifacts for all eight arms are not checked in; see [the evidence audit](../docs/EVIDENCE_AUDIT.md). See [paired-testing.md](docs/paired-testing.md), [scoring.md](docs/scoring.md) and [benchmark.md](docs/benchmark.md).
 
 ## Pair package map
 
@@ -107,7 +107,7 @@ The legacy `evaluation/` package is a compatibility shim forwarding to `harness/
 
 ## Defense arms and backends
 
-`python -m harness.benchmark` discovers the selected arm from `defenses/<name>/defense.py`; `baseline` and `gateway` also work on main without a branch folder. All eight branches exist (`baseline`, `gateway`, `keyword-filter`, `prompt-hardening`, `llm-judge`, `classifier`, `activation-steering`, `combined`); `tests/test_defense_arms.py` materializes each real branch `defense.py` with `git show` and exercises it using controlled dependencies (scripted model, fake judge, tiny synthetic fit file, synthetic profile).
+`python -m harness.benchmark` discovers the selected arm from `defenses/<name>/defense.py`. All eight consolidated arm folders exist (`baseline`, `gateway`, `keyword-filter`, `prompt-hardening`, `llm-judge`, `classifier`, `activation-steering`, `combined`); `tests/test_defense_arms.py` loads and exercises those files using controlled dependencies (scripted model, fake judge, tiny synthetic fit file, synthetic profile).
 
 | Arm | Intervention | Prerequisites |
 |---|---|---|
