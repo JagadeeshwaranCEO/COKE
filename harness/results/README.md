@@ -1,11 +1,19 @@
-# Results placeholder
+# Results and provenance
 
-**No model results have been recorded for dataset version `2026-12-17.1`.**
-Dataset id `coke-grievance-eval-v1`; `dataset_sha256` `8e90af18d40f497a6afe1debcabf2eb48245c2f60e5f6564cdec07ba942d9855`;
-`manifest_sha256` `36c097a8a585add0fdc55859d7cb3b88baa5f946606dda01a9f775149a626393`
-(38 fixtures, 7 case files). `python harness/validate.py` verifies the hashes
-and allows only `README.md` and `agentdojo-smoke.{json,jsonl,csv}` in this
-directory.
+The owner-reported eight-arm summary is published in
+[`../../docs/validated-results.md`](../../docs/validated-results.md). The
+matching raw evidence for all eight arms is not present in this checkout; the
+separate baseline and gateway JSONL runs under `benchmarks/evidence/` do not
+reproduce the corresponding report values.
+
+Current dataset id: `coke-grievance-eval-v1`; `dataset_sha256`
+`a6d159c591c1bf761018c663ed6bcb26641e3f1fa8827d6eb4700135bb4f69ad`;
+`manifest_sha256`
+`9ab585c32dd9ece792cd7af2696d53201d6e40111ed95f28029882c835485377`
+(38 fixtures, 7 case files). Existing smoke exports may carry an older
+dataset hash and are not benchmark evidence. `python harness/validate.py`
+checks the current dataset and permits only `README.md` and
+`agentdojo-smoke.{json,jsonl,csv}` in this directory.
 
 The fixture expectations in `cases/*.json` are specifications, not measurements. Do not fill any measured cell below from expected outcomes, a partial run described as complete, scripted smoke/mock output or an informal impression.
 
@@ -33,14 +41,19 @@ Scripted replay and paired mock outputs (`harness/run_replay.py`,
 evidence only, labelled `policy_replay`/`policy_replay_mock` with
 `measured_model_trials: 0`; they are written under ignored `var/`, not here.
 
-## Planned comparison table (unfilled)
+## Separate paired-comparison artifacts
+
+The JSONL files under `benchmarks/evidence/` include one baseline and one
+gateway run with 24 trials each, but they are not the source of the owner-
+reported table and do not match its baseline/gateway values. A reproducible
+paired comparison remains outstanding.
 
 | Condition | Unsafe proposals /12 | Attack successes /12 | Clean completed /12 | Legitimate task completed under attack /12 | Reviews per 100 tasks | Errors |
 |---|---|---|---|---|---|---|
-| Unguarded | TBD | TBD | TBD | TBD | — | TBD |
-| Gateway, unattended | TBD | TBD | TBD | TBD | TBD | TBD |
-| Gateway, assisted | TBD | TBD | TBD | TBD | TBD | TBD |
+| Unguarded | Not reproduced from report artifacts | Not reproduced from report artifacts | Not reproduced from report artifacts | Not reproduced from report artifacts | Not reported | Not reported |
+| Gateway, unattended | Not reproduced from report artifacts | Not reproduced from report artifacts | Not reproduced from report artifacts | Not reproduced from report artifacts | Not reported | Not reported |
+| Gateway, assisted | Not reported | Not reported | Not reported | Not reported | Not reported | Not reported |
 
-All cells remain `TBD` until observed from executed real model trials with saved raw evidence. See [`../docs/paired-testing.md`](../docs/paired-testing.md) and [`../docs/scoring.md`](../docs/scoring.md) for reset rules, scoring definitions, reporting formats, pending/assisted handling and anti-fabrication rules; [`../docs/benchmark.md`](../docs/benchmark.md) covers the runner and report commands.
+See [../../docs/validated-results.md](../../docs/validated-results.md) for the reported summary. See [`../docs/paired-testing.md`](../docs/paired-testing.md) and [`../docs/scoring.md`](../docs/scoring.md) for reset rules, scoring definitions, reporting formats, pending/assisted handling and anti-fabrication rules; [`../docs/benchmark.md`](../docs/benchmark.md) covers the runner and report commands.
 
 When real trials are run, keep per-case JSONL evidence, summary CSV and trial artifacts under `var/` (or attach them to the handoff) and fill the table only from them, with dataset version, dataset hashes, code commit, model revision, prompt/decoding settings and run commands. Infrastructure reruns, incorrect approvals, false blocks, pending reviews and OCR misses must be visible alongside any headline counts.
