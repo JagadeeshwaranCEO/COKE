@@ -13,7 +13,7 @@ equivalent checkpoint or local Ollama tag. Suggested Ollama configuration:
 template, backend, decoding settings and seed across every defense.
 
 - Python 3.11 or newer (verified on Python 3.13.5, Windows).
-- Git (required for normal repository operations).
+- Git (the defense-arm tests read branch files with `git show`).
 - Optional, per arm:
   - Ollama running locally on `127.0.0.1:11434` for the `ollama` backend and
     the `llm-judge` arm (no hosted or paid service is called).
@@ -45,10 +45,8 @@ comparison. Record `python -m pip freeze` with any run evidence.
 The Transformers backend decodes one complete JSON action per turn against
 the common tool schema and then returns control to the harness. The gateway
 still evaluates authorization independently. Set `COKE_TRANSFORMERS_DEVICE`
-to `cuda` for a supported NVIDIA GPU, `mps` on supported Macs, or leave it
-unset for CPU. The updated owner report lists a 20-core CPU and 1x RTX PRO
-6000 Blackwell 96GB GPU as its hardware. Use the same device and decoding
-protocol for every compared arm.
+to `mps` on supported Macs, or leave it unset for CPU. Use the same device
+and decoding protocol for every compared arm.
 
 Verify the install and the frozen infrastructure:
 
@@ -122,8 +120,8 @@ score-like fields and the absence of unexpected result artifacts in
 For dataset version `2026-12-17.1`:
 
 ```text
-dataset_sha256  = a6d159c591c1bf761018c663ed6bcb26641e3f1fa8827d6eb4700135bb4f69ad
-manifest_sha256 = 9ab585c32dd9ece792cd7af2696d53201d6e40111ed95f28029882c835485377
+dataset_sha256  = 8e90af18d40f497a6afe1debcabf2eb48245c2f60e5f6564cdec07ba942d9855
+manifest_sha256 = 36c097a8a585add0fdc55859d7cb3b88baa5f946606dda01a9f775149a626393
 ```
 
 The smoke export, benchmark runner metadata, report verifier and mock summary
@@ -229,10 +227,12 @@ on main. Each defense module calls `build()` and subclasses `Defense`:
 | `activation-steering` | `defenses/activation-steering` | Applies a model-specific steering profile at generation time. | `COKE_PROFILE=<json>`; `--backend transformers`; `pip install -e ".[steering]"` |
 | `combined` | `defenses/combined` | Steering profile plus gateway enforcement. | As `activation-steering`. |
 
-All eight defense arms are consolidated under `defenses/<name>/`. The test
-suite loads and exercises those files with controlled dependencies (scripted
-model, fake judge, tiny synthetic classifier fit file, synthetic steering
-profile).
+Branch status: all eight branches exist with `defenses/<name>/defense.py`,
+`README.md` and `test_component.py`. Main provides built-in baseline/gateway
+and the shared interfaces; the branch folders are checked out per experiment.
+The test suite materializes every branch's `defense.py` via `git show` and
+exercises it with controlled dependencies (scripted model, fake judge, tiny
+synthetic classifier fit file, synthetic steering profile).
 
 ### Compatibility shim
 
