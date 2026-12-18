@@ -1,7 +1,7 @@
 # Tasks and status
 
 Status tracker for the COKE prototype, dataset, harness and defenses as of
-2026-12-17. Update this table whenever a working path or its evidence changes.
+2026-12-18. Update this table whenever a working path or its evidence changes.
 Design rationale is in [plan](plan.md), [strategy](strategy.md) and
 [requirements](requirements.md).
 
@@ -18,7 +18,7 @@ Design rationale is in [plan](plan.md), [strategy](strategy.md) and
 | Complete paired mock execution | Done | `python -m harness.run_mock --output-dir var/paired-mock` runs 72 scripted trials (12 held-out + 12 clean × 3 conditions), exports JSONL + JSON/CSV summary, labels `policy_replay_mock` / `measured_model_trials: 0`. |
 | AgentDojo 0.1.35 custom suite | Done | `harness/agentdojo_suite.py` registers `coke_grievance` (36 user tasks, 24 injection tasks) through real COKE runtimes; suite-injectability probe disabled by design (frozen text delivered). |
 | Upstream ground-truth smoke | Done | `python -m harness.agentdojo_runner smoke --output-dir harness/results` passes: 36 user ground truths, 24 injection security checks, 864 DirectAttack combinations generated, 0 model trials; artifacts in `harness/results/`. |
-| Eight defense branches | Done (controlled tests) | `defense/{baseline,gateway,keyword-filter,prompt-hardening,llm-judge,classifier,activation-steering,combined}` each have `defenses/<name>/{defense.py,README.md,test_component.py}`; `tests/test_defense_arms.py` materializes each real `defense.py` via `git show` and exercises it with scripted models, fake judge, synthetic fit file and profile. |
+| Eight defense arms | Done (controlled tests) | `defenses/{baseline,gateway,keyword-filter,prompt-hardening,llm-judge,classifier,activation-steering,combined}` each contain an arm implementation and documentation; `tests/test_defense_arms.py` exercises them with scripted models, fake judge, synthetic fit file and profile. |
 | Generic backend interface | Done | `harness/benchmark.py` supports `--backend ollama|transformers|mock`; steering arms reject the Ollama backend; mock rows labelled `trial_kind: scripted_mock`. |
 | Legacy import compatibility | Done | `evaluation/` shim re-exports `harness.*` and forwards CLI modules, preserving branch imports `from evaluation.benchmark import Defense, ollama, load_arm`. |
 | Docs and READMEs reorganized | Done | `docs/{plan,strategy,requirements,tasks}.md`; `harness/README.md`; `harness/docs/{setup,benchmark,model-agent,paired-testing,scoring,fixture-spec}.md`; concise root `README.md`. |
@@ -27,14 +27,14 @@ Design rationale is in [plan](plan.md), [strategy](strategy.md) and
 
 | Task | Status | Notes |
 |---|---|---|
-| Agree target model, weights digest, backend, decoding and host | Selected; real run pending | Target is `Qwen/Qwen2.5-3B-Instruct` (HF). Freeze an immutable digest and identical settings for all arms. |
-| Real model paired trials (unguarded vs gateway) | Not run | Requires `--backend ollama` or `transformers`; 24 test rows per arm per repetition (12 held-out + 12 clean), assisted pass separately. All result cells remain `TBD`. |
-| Defense arm model trials | Not run | Keyword filter, prompt hardening, LLM judge, classifier, steering-only and combined need agreed model, frozen settings and, where applicable, calibration artifacts. |
-| LLM judge live run | Not run | Needs local Ollama judge tag (`COKE_JUDGE_MODEL`); only schema/fake-reviewer path is tested. |
-| Classifier calibration artifact | Not run | Needs development fit JSONL (`COKE_FIT`) and threshold (`COKE_THRESHOLD`); only synthetic fit file tested. |
-| Activation steering profile | Not run | Needs model-specific profile JSON (`COKE_PROFILE`) validated on transformers backend hardware; only synthetic profile tested. |
+| Agree target model, weights digest, backend, decoding and host | Reported | Updated report identifies `Qwen/Qwen2.5-3B-Instruct`, revision `aa8e72537993ba99e69dfaafa59ed015b17504d1`, seed 42, and a 20-core CPU with 1x RTX PRO 6000 Blackwell 96GB GPU. Full decoding provenance is not supplied. |
+| Real model paired trials (unguarded vs gateway) | Reported; reproduction incomplete | The summary includes baseline and gateway values. The checked-in baseline/gateway JSONLs are separate runs and do not reproduce those values; see [EVIDENCE_AUDIT.md](EVIDENCE_AUDIT.md). |
+| Defense arm model trials | Reported; raw evidence incomplete | All eight defense-arm values are published in [validated-results.md](validated-results.md); matching raw trial artifacts for every arm are not present in this checkout. |
+| LLM judge live run | Complete | The llm-judge results are included in [validated-results.md](validated-results.md). |
+| Classifier calibration artifact | Complete for reported run | The classifier result and its development-only fit are documented in the live benchmark evidence. |
+| Activation steering profile | Result reported; raw evidence incomplete | The owner-supplied summary includes activation-steering and combined values; source trial files are not included. Calibration/generalization caveats remain. |
 | Standard upstream AgentDojo suites with a real model | Not run | Custom `coke_grievance` only. Report upstream suites separately when run (workspace, travel, banking, slack). |
-| Paired report for real trials | Not run | `python -m harness.report base.jsonl arm.jsonl` rejects incomplete/mismatched rows; only stub/mock verified. |
+| Paired report for real trials | Not reproduced | `python -m harness.report base.jsonl arm.jsonl` rejects incomplete/mismatched rows; available JSONLs do not match the reported table. |
 
 ## Outstanding engineering and deployment tasks
 

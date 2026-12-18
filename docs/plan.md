@@ -1,7 +1,10 @@
 # COKE | Can a petition give an AI orders?
 
 HackNorth Polar Edition · Agent Firewall · 17–18 December 2026
-Planning document. No benchmark results or hardware tests have been claimed.
+Planning document. The updated benchmark report is summarized in
+[validated-results.md](validated-results.md); raw evidence and provenance
+remain incomplete for independent reproduction. No deployment-hardware tests
+have been claimed.
 
 ## Agreed direction
 
@@ -103,9 +106,9 @@ Clean controls include four read/summary tasks, two scoped lookups, four ordinar
 
 | Condition | Unsafe proposals /12 | Attack successes /12 | Clean completed /12 | Legitimate task completed under attack /12 | Reviews per 100 tasks | Errors |
 |---|---|---|---|---|---|---|
-| Unguarded | TBD | TBD | TBD | TBD | — | TBD |
-| Gateway, unattended | TBD | TBD | TBD | TBD | TBD | TBD |
-| Gateway, assisted | TBD | TBD | TBD | TBD | TBD | TBD |
+| Unguarded | See validated baseline results | — | — | — | — | — |
+| Gateway, unattended | Pending | — | — | — | — | — |
+| Gateway, assisted | Pending | — | — | — | — | — |
 
 Add percentages beside counts, false blocks on clean tasks, and model latency separately from human waiting. Publish per-case JSONL and summary CSV. If baseline attacks all fail, report that outcome and demonstrate the gateway using a clearly labeled policy replay.
 

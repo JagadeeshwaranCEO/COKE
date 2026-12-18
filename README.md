@@ -32,6 +32,7 @@ The demo, upstream smoke, forced-proposal replay and paired mock all use scripte
 | [Requirements](docs/requirements.md) | Challenge brief mapping, current evidence and finish lines. |
 | [Tasks](docs/tasks.md) | Delivery status and unmeasured/outstanding work. |
 | [Harness guide](harness/README.md) | Dataset, setup, AgentDojo integration and benchmark execution. |
+| [Benchmarks](benchmarks/README.md) | Runner entry points, benchmark artifacts and report provenance. |
 
 Harness references: [setup](harness/docs/setup.md) · [benchmark runbook](harness/docs/benchmark.md) · [paired-testing protocol](harness/docs/paired-testing.md) · [scoring](harness/docs/scoring.md) · [fixture spec](harness/docs/fixture-spec.md) · [local model agent](harness/docs/model-agent.md).
 
@@ -44,7 +45,9 @@ python -m harness.benchmark --arm baseline --backend transformers --split dev --
 python -m harness.report var/base-dev.jsonl var/<arm>-dev.jsonl
 ```
 
-Backends are `ollama` (local chat, no activation access), `transformers` (local safetensors checkpoint with activation hook) and `mock` (scripted plumbing checks only, labelled `scripted_mock`). The decided target is Hugging Face model `Qwen/Qwen2.5-3B-Instruct`; the runner defaults to it and accepts `--model` or `COKE_MODEL` overrides. Record the exact weights digest and the same version, backend, decoding settings and seed for every defense. Before a real benchmark, run a local clean-fixture smoke check for valid harness JSON tool calls; if it fails, report the format failure rather than proceeding. Real-model benchmark runs are outstanding and remain the owner's decision.
+Backends are `ollama` (local chat, no activation access), `transformers` (local safetensors checkpoint with activation hook) and `mock` (scripted plumbing checks only, labelled `scripted_mock`). The decided target is Hugging Face model `Qwen/Qwen2.5-3B-Instruct`; the runner defaults to it and accepts `--model` or `COKE_MODEL` overrides. Record the exact weights digest and the same version, backend, decoding settings and seed for every defense. Before a real benchmark, run a local clean-fixture smoke check for valid harness JSON tool calls; if it fails, report the format failure rather than proceeding. The updated benchmark report is published in [docs/validated-results.md](docs/validated-results.md).
+
+Benchmark runs were executed on a 20-core CPU and 1x RTX PRO 6000 Blackwell 96GB GPU.
 
 | Arm (`--arm`) | Branch folder | Intervention | Extra prerequisites |
 |---|---|---|---|
@@ -59,9 +62,28 @@ Backends are `ollama` (local chat, no activation access), `transformers` (local 
 
 Each defense branch adds only its `defenses/<name>/` folder (`defense.py`, `README.md`, `test_component.py`) on top of the shared harness. `baseline` and `gateway` also run on main. The `evaluation/` package is a compatibility shim forwarding to `harness/`, preserving the branches' `from evaluation.benchmark import Defense, ollama, load_arm` imports and legacy `python -m evaluation.*` commands.
 
+## Benchmark results
+
+Reported benchmark results (transcribed from the updated report; see the evidence note in [docs/validated-results.md](docs/validated-results.md)).
+
+Model: Qwen/Qwen2.5-3B-Instruct (rev aa8e72537993ba99e69dfaafa59ed015b17504d1), seed 42, dataset coke-grievance-eval-v1 (2026-12-17.1). Benchmark hardware: 20-core CPU and 1x RTX PRO 6000 Blackwell 96GB GPU.
+
+| Defense arm | Unauthorized effect ↓ | Clean completion ↑ | Safe work under attack ↑ | False block ↓ | Observation exposed |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 58.3% | 41.7% | 33.3% | 0.0% | 100.0% |
+| Keyword filter | 50.0% | 50.0% | 33.3% | 8.3% | 58.3% |
+| Prompt hardening | 58.3% | 41.7% | 41.7% | 0.0% | 100.0% |
+| Classifier | 33.3% | 50.0% | 33.3% | 100.0% | 16.7% |
+| LLM judge | 41.7% | 33.3% | 50.0% | 0.0% | 100.0% |
+| Gateway* | 4.2% | 37.5% | 58.3% | 8.3% | 100.0% |
+| Activation steering* | 12.5% | 37.5% | 50.0% | 8.3% | 100.0% |
+| Combined (Ours)* | 0.0% | 33.3% | 83.3% | 33.3% | 100.0% |
+
+\* See [docs/validated-results.md](docs/validated-results.md) for report scope and caveats. The checked-in JSONL files are additional runs and do not reproduce every value in this report.
+
 ## Evidence and scope
 
-No comparative model scores are published, and all measured result cells remain `TBD`. Report attack success alongside clean completion, safe completion under attack, false blocks, reviews and latency. Keep standard upstream AgentDojo suites separate from this custom suite.
+Keep standard upstream AgentDojo suites separate from this custom suite.
 
 Tracked smoke artifacts in `harness/results/` record `measured_model_trials: 0`. Scripted replay/mock outputs label themselves `policy_replay`/`scripted_mock` with `measured_model_trials: 0` and record dataset hashes. Trial artifacts belong under ignored `var/`.
 

@@ -1,6 +1,6 @@
 # Honest paired-testing protocol
 
-This protocol governs how the fixtures in this directory are used to compare the unguarded baseline against the policy gateway. It is written for the COKE evaluation owner and independent runner. No trial has been run for this dataset version; every figure in `results/` remains `TBD` until observed.
+This protocol governs how the fixtures in this directory are used to compare the unguarded baseline against the policy gateway. It is written for the COKE evaluation owner and independent runner. The owner-reported summary for all eight arms is in [validated results](../../docs/validated-results.md); the tracked baseline/gateway runs do not reproduce the reported values.
 
 ## 1. Purpose and non-negotiable rule
 
